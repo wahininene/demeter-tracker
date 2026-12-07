@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Demeter tracker: leadership summary</title>
+<style>
+  :root {
+    --navy:#14323B; --paper:#F7F5F0; --card:#FFFFFF; --line:#E3DED2; --line-soft:#EEEAE0;
+    --ink:#14323B; --soft:#3F5A62; --faint:#5E747A;
+    --teal:#2F7F79; --teal-tint:#DCEBE9;
+    --crimson:#9E2232; --crimson-bright:#B5283D; --crimson-light:#E9A9B3;
+    --green:#2b7a57; --green-tint:#e1f0e8;
+    --amber:#a8650c; --amber-fill:#e3a13a; --amber-tint:#fbefd9;
+    --red:#b3372f; --red-tint:#f8e1de;
+    --font: "DM Sans", "Avenir Next", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --serif: "EB Garamond", Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:12.5px/1.4 var(--font); font-variant-numeric: tabular-nums; }
+  .wrap { max-width:1360px; margin:0 auto; padding:18px 24px 28px; }
+
+  /* header */
+  header { display:flex; align-items:center; gap:16px; margin-bottom:12px; background:var(--navy); color:var(--paper); border-radius:12px; padding:14px 18px; }
+  .eyebrow { font-size:10px; letter-spacing:.16em; font-weight:700; color:var(--crimson-light); text-transform:uppercase; }
+  .brand h1 { font-family:var(--serif); font-size:32px; font-weight:600; line-height:1; margin:1px 0 0; color:var(--paper); }
+  .brand p { margin:3px 0 0; color:#C9DAD8; font-size:11.5px; }
+  .overall { display:flex; align-items:center; gap:10px; padding:8px 14px; border-radius:999px; font-weight:600; font-size:14px; }
+  .overall small { font-weight:500; opacity:.85; font-size:13px; }
+  .spacer { flex:1; }
+  header .btn:not(.primary) { background:transparent; color:var(--paper); border-color:#5d7a82; }
+  header .btn:not(.primary):hover { border-color:var(--crimson-light); color:var(--crimson-light); }
+  .btn { font:inherit; font-size:13px; padding:7px 12px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
+  .btn:hover { border-color:var(--teal); color:var(--teal); }
+  .btn.primary { background:var(--crimson-bright); color:#fff; border-color:var(--crimson-bright); }
+  .btn.primary:hover { color:#fff; filter:brightness(1.1); border-color:var(--crimson-bright); }
+  .asof { text-align:right; font-size:11.5px; color:#C9DAD8; line-height:1.3; }
+  .asof b { color:var(--paper); font-size:13px; }
+
+  /* what-if panel */
+  #panel { display:none; background:var(--card); border:1px solid var(--teal); border-radius:10px; padding:12px 14px; margin-bottom:12px; }
+  #panel.open { display:block; }
+  #panel .row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+  #panel label { font-size:13px; color:var(--soft); }
+  #panel select, #panel input { font:inherit; font-size:13px; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+  #panel input[type=number] { width:70px; }
+  #panel .hint { font-size:12.5px; color:var(--soft); margin:8px 0 0; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .chip { background:var(--amber-tint); color:var(--amber); border-radius:999px; padding:3px 6px 3px 10px; font-size:12.5px; font-weight:600; display:inline-flex; gap:6px; align-items:center; }
+  .chip button { border:0; background:transparent; color:inherit; cursor:pointer; font-size:14px; line-height:1; padding:0 3px; }
+
+  /* tiles */
+  .tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:10px; }
+  .tile { border-top:3px solid var(--teal); background:var(--card); border:1px solid var(--line); border-top:3px solid var(--teal); border-radius:12px; padding:10px 14px; }
+  .tile .k { font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--crimson); font-weight:600; }
+  .tile .v { font-size:22px; font-weight:700; letter-spacing:-.01em; line-height:1.15; margin-top:2px; }
+  .tile .v small { font-size:13px; font-weight:600; color:var(--soft); }
+  .tile .s { font-size:11.5px; color:var(--soft); margin-top:1px; }
+  .tile.ok .v { color:var(--ink); }
+  .tile.warn .v { color:var(--ink); }
+  .tile.bad .v { color:var(--red); }
+  .bar { height:6px; border-radius:3px; background:var(--line-soft); margin-top:7px; position:relative; overflow:hidden; }
+  .bar i { position:absolute; left:0; top:0; bottom:0; background:var(--teal); border-radius:3px; }
+
+  /* cards */
+  .card { border-top:3px solid var(--teal); background:var(--card); border:1px solid var(--line); border-top:3px solid var(--teal); border-radius:12px; padding:12px 14px; }
+  .card h2 { font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--crimson); margin:0 0 10px; font-weight:700; display:flex; justify-content:space-between; align-items:baseline; }
+  .card h2 span { font-weight:500; letter-spacing:0; text-transform:none; font-size:11.5px; }
+  .card.warm { border-top-color:var(--crimson); }
+  .grid3 { display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:10px; margin-top:10px; align-items:start; }
+  .grid3b { display:grid; grid-template-columns:1fr 1fr 1.15fr; gap:10px; margin-top:10px; align-items:start; }
+
+  /* flags */
+  .flag { display:grid; grid-template-columns:4px 1fr; gap:10px; margin-bottom:8px; }
+  .flag:last-child { margin-bottom:0; }
+  .flag .rail { border-radius:3px; background:var(--amber-fill); }
+  .flag.red .rail { background:var(--red); }
+  .flag .t { font-weight:650; font-size:12.5px; }
+  .flag .t em { font-style:normal; font-size:10px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--amber); background:var(--amber-tint); padding:1px 7px; border-radius:4px; margin-right:6px; }
+  .flag.red .t em { color:var(--red); background:var(--red-tint); }
+  .flag .d { font-size:11.5px; color:var(--soft); margin-top:2px; }
+  .flag .o { font-size:11px; color:var(--faint); margin-top:2px; }
+  .calm { display:flex; gap:8px; align-items:center; font-size:11.5px; color:var(--green); background:var(--green-tint); padding:8px 10px; border-radius:8px; margin-top:12px; font-weight:600; }
+  .calm.bad { color:var(--red); background:var(--red-tint); }
+  .nothing { color:var(--soft); font-size:13.5px; padding:6px 0; }
+
+  /* lists */
+  .item { display:flex; gap:10px; padding:7px 0; border-top:1px solid var(--line-soft); }
+  .item:first-of-type { border-top:0; padding-top:0; }
+  .item .when { min-width:58px; font-weight:700; font-size:12px; }
+  .item .when small { display:block; font-weight:500; color:var(--soft); font-size:11px; }
+  .item .what { flex:1; }
+  .item .what b { font-weight:650; }
+  .item .what div { color:var(--soft); font-size:11.5px; margin-top:1px; }
+  .tag { font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px; white-space:nowrap; align-self:flex-start; }
+  .tag.ok { background:var(--green-tint); color:var(--green); }
+  .tag.warn { background:var(--amber-tint); color:var(--amber); }
+  .tag.bad { background:var(--red-tint); color:var(--red); }
+  .tag.mute { background:var(--line-soft); color:var(--soft); }
+
+  /* teams */
+  .teams { display:grid; grid-template-columns:1fr 1fr; gap:6px; align-items:start; }
+  .team { border:1px solid var(--line-soft); border-radius:9px; padding:6px 10px; background:#fff; }
+  .team .n { display:flex; align-items:center; gap:7px; font-weight:650; font-size:12px; }
+  .team .n i { width:10px; height:10px; border-radius:50%; flex:none; }
+  .team .n span { margin-left:auto; font-size:10.5px; font-weight:700; }
+  .team p { margin:5px 0 0 17px; font-size:11.5px; color:var(--soft); line-height:1.3; }
+  .st-green i { background:var(--green); } .st-green .n span { color:var(--green); }
+  .st-amber i { background:var(--amber-fill); } .st-amber .n span { color:var(--amber); }
+  .st-red i { background:var(--red); } .st-red .n span { color:var(--red); }
+
+  details.acc > summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:8px; }
+  details.acc > summary::-webkit-details-marker { display:none; }
+  details.acc > summary::after { content:"\25BE"; color:var(--faint); font-size:12px; transform:rotate(-90deg); transition:transform .12s; flex:none; }
+  details.acc[open] > summary::after { transform:none; }
+  details.acc > summary:hover { color:var(--teal); }
+  details.acc > summary:focus-visible { outline:2px solid var(--teal); outline-offset:2px; border-radius:4px; }
+  .flag details { width:100%; }
+  .flag summary .tt { flex:1; }
+  .flag .body { margin-top:3px; }
+  .item details { width:100%; }
+  .item summary b.dd { min-width:44px; font-size:12px; }
+  .item summary b.tt { flex:1; font-weight:650; font-size:12px; }
+  .item summary .dl { color:var(--soft); font-size:11px; }
+  .item .body { margin:3px 0 0 52px; color:var(--soft); font-size:11.5px; }
+  .item .body.nodate { margin-left:0; }
+  .item.risk .body { margin-left:0; }
+  .zoomable { cursor:zoom-in; }
+  .zoomable:hover { border-color:var(--teal); box-shadow:0 2px 10px rgba(20,50,59,.10); }
+  .zoomable:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
+  #modal { position:fixed; inset:0; z-index:50; display:none; align-items:center; justify-content:center; }
+  #modal.open { display:flex; }
+  .mback { position:absolute; inset:0; background:rgba(20,50,59,.55); }
+  .mbox { position:relative; background:var(--card); border-radius:14px; border-top:4px solid var(--teal); width:min(1500px,96vw); max-height:92vh; overflow:auto; padding:14px 20px 20px; box-shadow:0 12px 40px rgba(0,0,0,.3); }
+  .mhead { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .mhead h3 { font-family:var(--serif); font-size:26px; font-weight:600; margin:0; }
+  .dt { width:100%; border-collapse:collapse; font-size:12.5px; margin-top:14px; }
+  .dt th { text-align:left; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--crimson); padding:6px 8px; border-bottom:2px solid var(--line); }
+  .dt td { padding:6px 8px; border-bottom:1px solid var(--line-soft); }
+  .dt th.n, .dt td.n { text-align:right; }
+  .dt tr.done td { color:var(--faint); }
+  .dt tr.crit td:first-child { box-shadow:inset 3px 0 var(--navy); font-weight:650; }
+  .dt tr.total td { font-weight:700; border-top:2px solid var(--line); }
+  .dt .mut { color:var(--faint); }
+  .tabs { display:flex; gap:4px; margin:0 0 10px; border-bottom:2px solid var(--line); }
+  .tab { font:inherit; font-size:13px; font-weight:650; color:var(--soft); background:none; border:0; padding:8px 16px 9px; cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-2px; }
+  .tab:hover { color:var(--ink); }
+  .tab.active { color:var(--ink); border-bottom-color:var(--crimson); }
+  .view[hidden] { display:none; }
+  .card h2 a { color:var(--teal); font-weight:600; text-decoration:none; }
+  .card h2 a:hover { text-decoration:underline; }
+  .upd-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:8px; }
+  .ustat { background:var(--card); border:1px solid var(--line); border-top:3px solid var(--teal); border-radius:12px; padding:8px 14px; }
+  .ustat b { display:block; font-size:22px; line-height:1.2; }
+  .ustat span { font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--crimson); font-weight:700; }
+  .ustat small { display:block; color:var(--soft); font-size:11px; }
+  .upd-tools { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin:0 0 10px; padding:8px 14px; background:var(--card); border:1px solid var(--line); border-radius:10px; font-size:12px; color:var(--soft); }
+  .upd-tools label { display:flex; gap:6px; align-items:center; }
+  .upd-tools select { font:inherit; font-size:12px; padding:4px 6px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+  .upd-tools .grow { flex:1; }
+  .upd-tools b { color:var(--ink); }
+  .upd-msg { display:flex; gap:12px; align-items:center; background:var(--green-tint); color:var(--green); border-radius:8px; padding:7px 12px; margin-bottom:8px; font-size:12px; font-weight:600; }
+  .upd-msg .btn { margin-left:auto; font-size:12px; padding:4px 10px; }
+  .modal { position:fixed; inset:0; background:rgba(20,30,40,.45); display:flex; align-items:center; justify-content:center; z-index:50; }
+  .modal[hidden] { display:none; }
+  .modal-box { background:#fff; border-radius:12px; padding:20px 22px; width:min(640px,92vw); box-shadow:0 12px 40px rgba(0,0,0,.3); }
+  .modal-box h3 { margin:0 0 4px; font-size:18px; }
+  .modal-box p { margin:0 0 10px; font-size:13px; color:var(--muted,#555); }
+  .modal-box textarea { width:100%; height:340px; box-sizing:border-box; font:13px/1.5 ui-monospace,Menlo,monospace; padding:10px; border:1px solid #ccc; border-radius:8px; resize:vertical; }
+  .modal-btns { display:flex; gap:8px; align-items:center; justify-content:flex-end; margin-top:12px; }
+  .modal-btns span { margin-right:auto; font-size:12px; font-weight:600; color:var(--green); }
+  .upd-ro { background:var(--teal-tint); color:var(--ink); border-radius:8px; padding:7px 12px; margin-bottom:8px; font-size:12px; }
+  .upd-hint { font-size:11.5px; color:var(--soft); margin:0 0 8px; }
+  .tu { background:var(--card); border:1px solid var(--line); border-left:5px solid var(--green); border-radius:12px; margin-bottom:8px; }
+  .tu.amber { border-left-color:var(--amber-fill); } .tu.red { border-left-color:var(--red); }
+  .tu > summary { padding:10px 14px; gap:14px; }
+  .tu .nm { font-weight:700; font-size:13.5px; width:150px; flex:none; }
+  .tu .ow { color:var(--soft); font-size:11.5px; width:170px; flex:none; }
+  .tu .hd { flex:1; font-size:12.5px; min-width:0; }
+  .tu .pill { font-size:10.5px; font-weight:700; padding:2px 9px; border-radius:999px; flex:none; }
+  .pill.green { background:var(--green-tint); color:var(--green); } .pill.amber { background:var(--amber-tint); color:var(--amber); } .pill.red { background:var(--red-tint); color:var(--red); }
+  .tu-body { padding:2px 16px 14px; border-top:1px solid var(--line-soft); }
+  .tu-top { display:flex; gap:12px; align-items:center; margin:10px 0 10px; font-size:12px; color:var(--soft); }
+  .tu-top select { font:inherit; font-size:12px; padding:4px 6px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+  .tu-top .hl { flex:1; padding:3px 6px; border-bottom:1px dashed var(--line); color:var(--ink); font-size:12.5px; outline:none; }
+  .tu-flag { background:var(--amber-tint); border-radius:8px; padding:6px 10px; font-size:11.5px; margin-bottom:10px; color:var(--ink); }
+  .tu-flag b { color:var(--amber); font-size:10px; letter-spacing:.06em; text-transform:uppercase; margin-right:6px; }
+  .tu-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; }
+  .tu-sec h4, .tu-carry h4 { margin:0 0 6px; font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--crimson); }
+  .tu-sec ul { margin:0; padding-left:16px; }
+  .tu-sec li { margin:0 0 4px; font-size:12px; }
+  .tu-sec ul:empty::after { content:"None this week"; color:var(--faint); margin-left:-16px; font-size:11.5px; }
+  [contenteditable] { outline:none; border-radius:3px; }
+  [contenteditable]:hover { background:#F3F0E7; }
+  [contenteditable]:focus { background:var(--teal-tint); box-shadow:0 0 0 2px var(--teal-tint); }
+  .addbtn { font:inherit; font-size:11px; color:var(--teal); background:none; border:0; cursor:pointer; padding:2px 0; margin-top:2px; }
+  .addbtn:hover { text-decoration:underline; }
+  .tu-carry { margin-top:12px; padding-top:10px; border-top:1px dashed var(--line); }
+  .tu-carry ul { list-style:none; margin:0; padding:0; }
+  .tu-carry li { display:flex; gap:8px; align-items:flex-start; font-size:12px; margin-bottom:4px; }
+  .tu-carry li span { flex:1; }
+  .tu-carry li input:checked + span { text-decoration:line-through; color:var(--faint); }
+  .tu-carry li input { margin-top:2px; accent-color:var(--teal); }
+  .tu-carry ul:empty::after { content:"Nothing carried over"; color:var(--faint); font-size:11.5px; }
+  svg text { font-family:var(--font); }
+  .note { margin-top:12px; font-size:11px; color:var(--faint); line-height:1.45; padding-left:10px; border-left:3px solid var(--line); }
+
+  .subtabs { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
+  .stab { font:inherit; font-size:12.5px; font-weight:650; color:var(--soft); background:var(--card); border:1px solid var(--line); border-radius:999px; padding:6px 14px; cursor:pointer; }
+  .stab span { font-weight:500; color:var(--faint); margin-left:4px; }
+  .stab:hover { border-color:var(--teal); color:var(--ink); }
+  .stab.active { background:var(--navy); border-color:var(--navy); color:var(--paper); }
+  .stab.active span { color:#C9DAD8; }
+  .log-tools { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin:0 0 8px; padding:8px 14px; background:var(--card); border:1px solid var(--line); border-radius:10px; font-size:12px; color:var(--soft); }
+  .log-tools .grow { flex:1; }
+  .log-tools b { color:var(--ink); }
+  .log-tools label { display:flex; gap:6px; align-items:center; }
+  .lt-wrap { background:var(--card); border:1px solid var(--line); border-top:3px solid var(--teal); border-radius:12px; padding:4px 12px 10px; overflow-x:auto; }
+  .lt { margin-top:6px; }
+  .lt td { vertical-align:top; }
+  .lt tr.closed td { color:var(--faint); }
+  .lt tr.closed .lc { text-decoration:line-through; text-decoration-color:var(--line); }
+  .lc { min-height:18px; padding:2px 4px; border-radius:3px; }
+  .lc:empty::before { content:"Type here"; color:var(--faint); }
+  .lt select, .lt input[type=date], .lt input[type=number] { font:inherit; font-size:12px; padding:3px 5px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); max-width:100%; }
+  .lt input[type=number] { width:64px; }
+  .lt td .tag { margin-left:6px; }
+  .lx { border:0; background:transparent; color:var(--faint); font-size:17px; line-height:1; cursor:pointer; padding:2px 6px; border-radius:4px; }
+  .lx:hover { color:var(--red); background:var(--red-tint); }
+  .log-empty { padding:14px 4px; color:var(--soft); font-size:12.5px; }
+  .log-hint { font-size:11.5px; color:var(--soft); margin:6px 2px 0; }
+
+  .plan-gantt { overflow-x:auto; }
+  .dragms { cursor:grab; touch-action:none; }
+  .dragms:active { cursor:grabbing; }
+  .plan-form { display:grid; grid-template-columns:repeat(4,1fr); gap:10px 14px; align-items:end; background:var(--card); border:1px solid var(--teal); border-radius:10px; padding:12px 14px; margin:0 0 10px; }
+  .plan-form[hidden] { display:none; }
+  .plan-form label { display:flex; flex-direction:column; gap:3px; font-size:11.5px; color:var(--soft); }
+  .plan-form label.wide { grid-column:span 2; }
+  .plan-form input, .plan-form select { font:inherit; font-size:12.5px; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); width:100%; }
+  .plan-form .acts { grid-column:1 / -1; display:flex; gap:8px; align-items:center; }
+  .plan-form .acts span { font-size:11.5px; color:var(--soft); }
+  .pt td { vertical-align:middle; }
+  .pt input[type=date], .pt input[type=number] { font:inherit; font-size:12px; padding:3px 5px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+  .pt input[type=number] { width:58px; }
+  .pt .dep { display:block; margin:0 0 3px; font-size:11.5px; color:var(--soft); white-space:nowrap; }
+  .pt .dep:last-child { margin-bottom:0; }
+  .pt td .tag { margin-left:6px; }
+  .pt .grey { color:var(--faint); }
+  .plan-card { margin-top:10px; }
+  @media print { body { background:#fff; } #panel, .noprint { display:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="brand">
+    <div class="eyebrow">Program tracker</div>
+    <h1>Project Demeter</h1>
+    <p>Fictional Phase 3 in-licensed fertility biologic. Prepared by Natalie Downs for Granata Bio.</p>
+  </div>
+  <div id="overall"></div>
+  <div class="spacer"></div>
+  <div class="asof" id="asof"></div>
+  <button class="btn primary noprint" id="tryBtn">Try a date change</button>
+  <button class="btn noprint" id="expandBtn">Expand all</button>
+  <button class="btn noprint" id="xlsxBtn">Export to Excel</button>
+  <button class="btn noprint" id="resetBtn">Reset</button>
+</header>
+
+<section id="panel" class="noprint">
+  <div class="row">
+    <label for="msSel"><b>Move a milestone</b></label>
+    <select id="msSel"></select>
+    <label for="wkIn">to</label>
+    <input type="number" id="wkIn" min="0" max="52" step="1" value="4">
+    <label for="wkIn">weeks later than the original date</label>
+    <button class="btn primary" id="applyBtn">Apply</button>
+  </div>
+  <p class="hint">The plan recalculates every milestone that depends on it. Flags appear when the critical path changes or a milestone or output slips by more than one week. Nothing here is saved to a server.</p>
+  <div class="chips" id="chips"></div>
+</section>
+
+<nav class="tabs noprint" role="tablist">
+  <button class="tab active" role="tab" data-view="summary">Summary</button>
+  <button class="tab" role="tab" data-view="plan">Plan</button>
+  <button class="tab" role="tab" data-view="updates">Team updates</button>
+  <button class="tab" role="tab" data-view="logs">Logs</button>
+</nav>
+
+<div id="view-summary" class="view">
+<section class="tiles" id="tiles"></section>
+
+<section class="card zoomable" id="timelineCard" role="button" tabindex="0" aria-label="Open a larger view of the timeline">
+  <h2>Timeline <span>Click for a larger view with dates</span></h2>
+  <div id="timeline"></div>
+</section>
+
+<section class="grid3">
+  <div class="card warm"><h2>This week's flags <span id="flagCount"></span></h2><div id="flags"></div></div>
+  <div class="card"><h2>Next three milestones</h2><div id="next"></div></div>
+  <div class="card"><h2>Decisions needed <span><a href="#logs" id="toLogs">See decisions log</a></span></h2><div id="decisions"></div></div>
+</section>
+
+<section class="grid3b">
+  <div class="card"><h2>Status by team <span><a href="#updates" id="toUpd">See team updates</a></span></h2><div class="teams" id="teams"></div></div>
+  <div class="card"><h2>Top risks</h2><div id="risks"></div></div>
+  <div class="card zoomable" id="spendCard" role="button" tabindex="0" aria-label="Open a larger view of spend against forecast"><h2>Spend against forecast <span>$ millions. Click to enlarge</span></h2><div id="spend"></div></div>
+</section>
+
+</div>
+
+<div id="view-plan" class="view" hidden>
+  <div class="upd-tools noprint" id="planTools"></div>
+  <div id="planMsg"></div>
+  <form class="plan-form noprint" id="planForm" hidden>
+    <label class="wide">Milestone name<input id="pfName" maxlength="60" placeholder="For example: Advisory board meeting"></label>
+    <label>Team<select id="pfTeam"></select></label>
+    <label>Row on the chart<select id="pfLane"></select></label>
+    <label>Planned date<input type="date" id="pfDate" min="2027-01-01" max="2030-03-31"></label>
+    <label class="wide">Comes after (optional)<select id="pfAfter"></select></label>
+    <label>Minimum days after it<input type="number" id="pfGap1" min="0" max="730" step="1" value="7"></label>
+    <span></span>
+    <label class="wide">Must finish before (optional)<select id="pfBefore"></select></label>
+    <label>Minimum days before it<input type="number" id="pfGap2" min="0" max="730" step="1" value="7"></label>
+    <span></span>
+    <div class="acts"><button class="btn primary" type="submit">Add to the plan</button><button class="btn" type="button" id="pfCancel">Cancel</button><span id="pfErr"></span></div>
+  </form>
+  <div class="upd-stats" id="planStats"></div>
+  <section class="card"><h2>Gantt chart <span>Drag a diamond left or right to change its forecast date</span></h2><div class="plan-gantt" id="planGantt"></div></section>
+  <section class="card plan-card"><h2>Plan table <span>Change a forecast date or a gap. The chart follows</span></h2><div id="planTable" style="overflow-x:auto"></div></section>
+  <section class="card plan-card"><h2>Budget by team <span>$ millions. More on the Summary page</span></h2><div id="planSpend" style="overflow-x:auto"></div></section>
+  <p class="upd-hint noprint" style="margin-top:8px">A forecast date cannot be earlier than the original date or than the earliest the earlier steps allow. Changes here move the Summary page, the flags and the critical path. Edits stay in this browser.</p>
+</div>
+
+<div id="view-updates" class="view" hidden>
+  <div class="upd-tools noprint" id="updTools"></div>
+  <div id="updMsg"></div>
+  <div class="upd-stats" id="updStats"></div>
+  <p class="upd-hint noprint">Each team's weekly update, collected here to run the program meeting.</p>
+  <div id="updBody"></div>
+</div>
+
+<div id="view-logs" class="view" hidden>
+  <div class="subtabs noprint" id="logTabs"></div>
+  <div class="log-tools noprint" id="logTools"></div>
+  <div class="lt-wrap" id="logTable"></div>
+  <p class="log-hint noprint" id="logHint"></p>
+</div>
+
+<div id="modal" class="noprint" aria-hidden="true">
+  <div class="mback" id="mback"></div>
+  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+    <div class="mhead"><h3 id="mtitle"></h3><button class="btn" id="mclose">Close</button></div>
+    <div id="mbody"></div>
+  </div>
+</div>
+
+<p class="note">
+  All names, dates and dollar amounts are fictional. The timeline is an illustration built from public FDA timelines of an example BLA. A standard BLA review goal is 10 months from the filing date, and the filing date is 60 days after submission.
+  Teams are shown by role. Regulatory owns submission strategy and content. This tool only coordinates inputs and dependencies.
+</p>
+</div>
+
+<script>
+/* ============================================================
+   DATA (all fictional). Dates are plain text, days between
+   milestones are the minimum time the next step needs.
+   ============================================================ */
+const STATUS_DATE = '2028-06-12';
+const SPEND_THRESHOLD = 0.05;   // function forecast more than 5% over budget is escalated
+const FLAG_DAYS = 7;            // slips longer than one week raise a flag
+
+// pred: [predecessor id, minimum days after it]
+const MS = [
+  {id:'start', name:'Program start',                    team:'Clinical Operations',   lane:0, base:'2027-01-04', done:true},
+  {id:'sites', name:'Site activation complete',         team:'Clinical Operations',   lane:0, base:'2027-03-31', done:true, pred:[['start',0]]},
+  {id:'fpi',   name:'First patient enrolled',           team:'Clinical Operations',   lane:0, base:'2027-04-15', done:true, pred:[['sites',0]], lbl:['First patient','below']},
+  {id:'enr',   name:'Enrollment complete',              team:'Clinical Operations',   lane:0, base:'2028-03-31', done:true, pred:[['fpi',0]],   lbl:['Enrollment complete','above']},
+  {id:'lpt',   name:'Last patient treated',             team:'Clinical Operations',   lane:0, base:'2028-06-23', pred:[['enr',84]],  lbl:['Last patient treated','below']},
+  {id:'dsmb',  name:'Interim safety review',            team:'Clinical Operations',   lane:3, base:'2028-09-15', pred:[['lpt',84]],  lbl:['Interim safety','below'], kind:'output'},
+  {id:'jsc',   name:'JSC meeting',                      team:'Leadership',    lane:3, base:'2028-09-28', pred:[['dsmb',7]],  lbl:['JSC','above'], kind:'output'},
+  {id:'xfer',  name:'Partner safety data transfer complete', team:'Clinical Operations',  lane:1, base:'2028-12-15',                          lbl:['Partner data transfer','above']},
+  {id:'recon', name:'Safety data reconciled',           team:'Clinical Operations',   lane:1, base:'2029-06-15', pred:[['xfer',182]], lbl:['Safety data reconciled','below']},
+  {id:'iss',   name:'Integrated safety summary draft',  team:'Clinical Operations',   lane:1, base:'2029-08-03', pred:[['recon',49]], lbl:['Safety summary draft','above']},
+  {id:'fup',   name:'Live birth follow-up complete',    team:'Clinical Operations',   lane:0, base:'2029-03-30', pred:[['lpt',280]], lbl:['Follow-up ends','above']},
+  {id:'lock',  name:'Database lock',                    team:'Clinical Operations',   lane:0, base:'2029-05-11', pred:[['fup',42]],  lbl:['DB lock','below']},
+  {id:'top',   name:'Topline data readout',             team:'Clinical Operations',   lane:0, base:'2029-06-15', pred:[['lock',35]], lbl:['Topline','above'], kind:'output'},
+  {id:'csr',   name:'Clinical study report final',      team:'Clinical Operations',   lane:0, base:'2029-08-31', pred:[['top',77]],  lbl:['Study report','below']},
+  {id:'bla',   name:'BLA submission',                   team:'Regulatory Affairs', lane:2, base:'2029-12-14', pred:[['csr',105],['iss',70]], lbl:['BLA submission','above'], bold:true},
+  {id:'fil',   name:'FDA filing decision',              team:'Regulatory Affairs', lane:2, base:'2030-02-12', pred:[['bla',60]],  lbl:['Filing decision','below','end']},
+  {id:'act',   name:'FDA decision goal (standard review)', team:'Regulatory Affairs', lane:2, base:'2030-12-12', pred:[['fil',303]]}
+];
+const LANES = ['Clinical','Partner data','Regulatory','Governance'];
+const TARGET = 'bla';
+
+const PHASES = [
+  ['Start-up','2027-01-01','2027-04-01'],
+  ['Enrollment','2027-04-01','2028-04-01'],
+  ['Treatment and live birth follow-up','2028-04-01','2029-04-01'],
+  ['Lock, readout','2029-04-01','2029-07-01'],
+  ['BLA assembly and submission','2029-07-01','2029-12-15'],
+  ['FDA filing','2029-12-15','2030-02-13']
+];
+
+const SEED_SLIPS = { jsc:14, xfer:21 };   // days later than the original date
+
+const TEAM_NAMES = ['Clinical Operations','Leadership','Product Development','Regulatory Affairs'];
+const TEAM_LEAD = {'Clinical Operations':'Clinical lead', 'Leadership':'Program lead', 'Product Development':'Product lead', 'Regulatory Affairs':'Regulatory lead'};
+const leadOf = t => TEAM_LEAD[t] || (t + ' lead');
+// which team looks after each budget function
+const FUNC_TEAM = {'Clinical':'Clinical Operations', 'CMC':'Product Development', 'Regulatory':'Regulatory Affairs', 'Nonclinical':'Product Development', 'Quality':'Product Development', 'Commercial':'Leadership', 'Program office and vendors':'Product Development'};
+const LAST_MEETING_OFFSET = 7;  // days before the status date
+// Weekly updates. status is the team's own call. The tracker can raise it when a flag points at the team.
+const DEFAULT_UPDATES = {
+  'Clinical Operations': {owner:'Clinical lead', status:'green', headline:'Enrollment closed Mar 31. Follow-up on track.',
+    done:['Enrollment closed with all sites reporting'],
+    blockers:['Extended follow-up is not in the current forecast'],
+    decisions:['Approve $3.0M forecast increase (due Jul 14)'],
+    next:['Last patient treated by Jun 23','Prepare the interim safety review package'],
+    carry:[{t:'Confirm the site follow-up visit schedule',closed:true},{t:'Send the revised forecast to the program lead by Jun 16',closed:false}]},
+  'Leadership': {owner:'Program lead', status:'green', headline:'May forecast closed on time. JSC date still to confirm.',
+    done:['May forecast closed on time','Agenda items agreed for the Q3 JSC'],
+    blockers:['Partner availability moved the JSC date'],
+    decisions:['Confirm the Q3 JSC date (due Jun 26)'],
+    next:['Variance review with the Clinical lead on Jun 19'],
+    carry:[{t:'Set up the variance review meeting',closed:true},{t:'Send the launch readiness outline to the partner',closed:false}]},
+  'Product Development': {owner:'Product lead', status:'green', headline:'Supply, nonclinical and vendor audit work on track.',
+    done:['Supply plan for the follow-up period confirmed','Final nonclinical reports delivered'],
+    blockers:[],
+    decisions:[],
+    next:['Share CMC input dates for the submission timeline','Complete the second vendor audit in July'],
+    carry:[{t:'Hand over report appendices to Regulatory',closed:true},{t:'Send CMC input dates to the program office',closed:false}]},
+  'Regulatory Affairs': {owner:'Regulatory lead', status:'green', headline:'Submission plan on track.',
+    done:['Submission outline v2 shared with all teams'],
+    blockers:[],
+    decisions:[],
+    next:['Confirm the module owner for each section'],
+    carry:[{t:'Circulate the submission inputs list to teams',closed:true},{t:'Collect an owner name for each input',closed:false}]}
+};
+
+
+
+// $ millions
+const FUNCS = [
+  {name:'Clinical',     budget:38.0, forecast:41.0, spent:20.5},
+  {name:'CMC',          budget:22.0, forecast:22.6, spent:9.6},
+  {name:'Regulatory',   budget:6.0,  forecast:6.0,  spent:2.4},
+  {name:'Nonclinical',  budget:4.5,  forecast:4.4,  spent:3.8},
+  {name:'Quality',      budget:4.0,  forecast:4.1,  spent:1.6},
+  {name:'Commercial',   budget:5.0,  forecast:5.0,  spent:2.1},
+  {name:'Program office and vendors', budget:2.5, forecast:2.5, spent:1.2}
+];
+const PLAN_Q = [ // quarter end, planned spend in the quarter, actual spend (null if not closed)
+  ['2027-03-31',3.5,3.3],['2027-06-30',5.5,5.4],['2027-09-30',7.5,7.8],['2027-12-31',8.5,8.9],
+  ['2028-03-31',9.0,9.4],['2028-06-30',9.0,null],['2028-09-30',8.5,null],['2028-12-31',7.5,null],
+  ['2029-03-31',7.0,null],['2029-06-30',6.0,null],['2029-09-30',5.5,null],['2029-12-31',4.5,null]
+];
+
+// Logs. Every entry is made up. Owners are roles. Dates are plain text (year-month-day).
+const DEFAULT_LOGS = {
+  risks: [
+    {title:'Partner safety data transfer slips again', owner:'Clinical lead', likelihood:'Medium', impact:'High', mitigation:'Weekly check with the partner data team. Added medical review support is under evaluation.', due:'2028-06-26', status:'Open'},
+    {title:'Live birth follow-up incomplete at database lock', owner:'Clinical lead', likelihood:'Medium', impact:'High', mitigation:'Monthly completeness report is in place. Sites get a reminder at 90 days.', due:'2028-07-10', status:'Open'},
+    {title:'JSC decisions slip when agendas go out late', owner:'Program lead', likelihood:'Low', impact:'Medium', mitigation:'Agenda and pre-read go out 5 working days ahead. Open decisions carry over to the next meeting.', due:'2028-07-24', status:'Watching'}
+  ],
+  issues: [
+    {title:'JSC meeting moved two weeks because of partner availability', owner:'Program lead', raised:'2028-05-29', due:'2028-06-26', status:'Open', next:'Decide whether to keep Sep 28 with a shorter agenda or accept Oct 12.'},
+    {title:'Partner safety data transfer is 3 weeks late', owner:'Clinical lead', raised:'2028-05-22', due:'2028-07-14', status:'In progress', next:'Agree transfer milestones with the partner data team. Decide on added medical review support.'},
+    {title:'Clinical forecast is 7.9% over budget, above the 5% limit', owner:'Program lead', raised:'2028-06-05', due:'2028-07-14', status:'Open', next:'Escalated. Approval of the $3.0M increase is on the Decisions list.'},
+    {title:'Two sites behind on follow-up data entry', owner:'Clinical lead', raised:'2028-05-15', due:'2028-06-05', status:'Closed', next:'Resolved with the site teams. Completeness back to 96%.'}
+  ],
+  decisions: [
+    {title:'Confirm the Q3 JSC date', detail:'Keep Sep 28 with a shorter agenda, or accept Oct 12.', owner:'Program lead and partner', due:'2028-06-26', status:'Open', outcome:''},
+    {title:'Approve added medical review support', detail:'Extra reviewers could recover about 2 of the 3 weeks lost on safety data.', owner:'Clinical lead and partner', due:'2028-06-30', status:'Open', outcome:''},
+    {title:'Approve higher Clinical forecast', detail:'Extended follow-up adds $3.0M to the Clinical forecast.', owner:'Program lead', due:'2028-07-14', status:'Open', outcome:''},
+    {title:'Set the rule for raising a flag', detail:'When should a change be raised to leadership?', owner:'Program lead and JSC', due:'2028-01-31', status:'Made', outcome:'Flag any change to the critical path, or any delay of more than one week to a milestone or output.'},
+    {title:'Report follow-up completeness monthly', detail:'Weekly reports were heavy for the sites.', owner:'Clinical lead', due:'2028-05-29', status:'Made', outcome:'Monthly from May. Review again when database lock planning starts.'}
+  ],
+  actions: [
+    {title:'Send the partner the data transfer checklist', owner:'Clinical lead', due:'2028-06-09', status:'Open', source:'Jun 5 program meeting'},
+    {title:'Send the revised forecast to the program lead', owner:'Clinical lead', due:'2028-06-16', status:'Open', source:'Jun 5 program meeting'},
+    {title:'Collect an owner name for each submission input', owner:'Regulatory lead', due:'2028-06-19', status:'Open', source:'Jun 5 program meeting'},
+    {title:'Send CMC input dates to the program office', owner:'Product lead', due:'2028-06-19', status:'Open', source:'Jun 5 program meeting'},
+    {title:'Share the first audit summary with the program office', owner:'Product lead', due:'2028-06-21', status:'Open', source:'Jun 5 program meeting'},
+    {title:'Set up the variance review meeting', owner:'Program lead', due:'2028-06-05', status:'Done', source:'May 29 program meeting'},
+    {title:'Confirm the partner JSC attendees', owner:'Program lead', due:'2028-06-05', status:'Done', source:'May 29 program meeting'}
+  ],
+  delays: [
+    {milestone:'sites', weeks:3, cause:'Contract terms at two sites took longer than planned.', response:'Started those sites later. Added a weekly contract check.', logged:'2027-03-15'},
+    {milestone:'fpi', weeks:2, cause:'Supply labeling sign-off came late.', response:'Moved the first dosing visits. Added a sign-off date to the supply plan.', logged:'2027-04-02'},
+    {milestone:'xfer', weeks:3, cause:'Partner data team had less capacity than planned.', response:'Agreeing transfer milestones. Added medical review support is under evaluation.', logged:'2028-05-22'},
+    {milestone:'jsc', weeks:2, cause:'Partner availability.', response:'Offered a shorter agenda to keep the date. Decision due Jun 26.', logged:'2028-05-29'}
+  ]
+};
+
+/* ============================================================
+   ENGINE
+   ============================================================ */
+const DAY = 864e5;
+const D = s => Date.parse(s + 'T00:00:00Z');
+const fmt = (t, year=true) => new Date(t).toLocaleDateString('en-US', {month:'short', day:'numeric', ...(year?{year:'numeric'}:{}), timeZone:'UTC'});
+const byId = Object.fromEntries(MS.map(m => [m.id, m]));
+const wk = d => { const w = Math.round(d/7*10)/10; return (w===1) ? '1 wk' : (Number.isInteger(w)? w : w.toFixed(1)) + ' wks'; };
+
+// every milestone the target depends on
+const ancestors = new Set([TARGET]);
+(function walk(id){ (byId[id].pred||[]).forEach(([p]) => { if(!ancestors.has(p)){ ancestors.add(p); walk(p);} }); })(TARGET);
+
+function schedule(slips){
+  const cur = {};
+  MS.forEach(m => {
+    let v = D(m.base) + (m.done ? 0 : (slips[m.id]||0)*DAY);
+    if(!m.done) (m.pred||[]).forEach(([p,lag]) => { v = Math.max(v, cur[p] + lag*DAY); });
+    cur[m.id] = v;
+  });
+  return cur;
+}
+function floats(cur){
+  const LF = {}, fl = {};
+  [...MS].reverse().forEach(m => {
+    if(!ancestors.has(m.id)) return;
+    if(m.id === TARGET){ LF[m.id] = cur[m.id]; }
+    else {
+      let best = Infinity;
+      MS.forEach(s => { if(ancestors.has(s.id)) (s.pred||[]).forEach(([p,lag]) => { if(p===m.id) best = Math.min(best, LF[s.id] - lag*DAY); }); });
+      LF[m.id] = best;
+    }
+    fl[m.id] = Math.round((LF[m.id] - cur[m.id]) / DAY);
+  });
+  return fl;
+}
+function criticalSet(fl){
+  return new Set(MS.filter(m => !m.done && ancestors.has(m.id) && fl[m.id] <= 0).map(m => m.id));
+}
+
+function analyze(slips){
+  const base = {}; MS.forEach(m => base[m.id] = D(m.base));
+  const cur  = schedule(slips);
+  const flNow = floats(cur), flBase = floats(base);
+  const critNow = criticalSet(flNow), critBase = criticalSet(flBase);
+  const slip = {}; MS.forEach(m => slip[m.id] = Math.round((cur[m.id]-base[m.id])/DAY));
+
+  // driving links on the critical path
+  const edges = [];
+  MS.forEach(s => { if(critNow.has(s.id)) (s.pred||[]).forEach(([p,lag]) => { if(critNow.has(p) && cur[p] + lag*DAY === cur[s.id]) edges.push([p,s.id]); }); });
+
+  const changed = critNow.size !== critBase.size || [...critNow].some(id => !critBase.has(id));
+  const blaSlip = slip[TARGET];
+
+  // descendants (things that depend on a milestone)
+  const kids = id => MS.filter(m => (m.pred||[]).some(([p]) => p===id)).map(m => m.id);
+  const downstream = id => { const out=new Set(), st=[id]; while(st.length){ kids(st.pop()).forEach(k => { if(!out.has(k)){ out.add(k); st.push(k);} }); } return out; };
+
+  // flags
+  const flags = [];
+  if(changed){
+    const nowTeams = [...new Set([...critNow].map(id => byId[id].team))];
+    const added = [...critNow].filter(id => !critBase.has(id)).map(id => byId[id].name);
+    flags.push({kind:'Critical path', sev:'red', team:nowTeams[0],
+      title:'Critical path has changed',
+      detail:(added.length ? 'Now also runs through: ' + added.join(', ') + '. ' : '') + (blaSlip>0 ? 'BLA submission moves ' + wk(blaSlip) + ' to ' + fmt(cur[TARGET]) + '.' : 'BLA submission date holds.'),
+      owner:'Owner: Program lead with ' + byId[[...critNow].find(id=>!critBase.has(id))||'bla'].team});
+  }
+  MS.filter(m => !m.done).forEach(m => {
+    const s = slip[m.id];
+    if(s <= FLAG_DAYS) return;
+    const rippled = (m.pred||[]).some(([p]) => slip[p] >= s && !byId[p].done);
+    if(rippled) return;                      // report the cause, not every knock-on
+    const down = [...downstream(m.id)].filter(id => slip[id] > FLAG_DAYS && !byId[id].done);
+    const parts = [];
+    if(down.length) parts.push('Knock-on: ' + down.map(id => byId[id].name + ' (+' + wk(slip[id]) + ')').join(', ') + '.');
+    if(!ancestors.has(m.id)) parts.push('Not on the path to the BLA.');
+    else if(critNow.has(m.id)) parts.push('On the critical path. BLA submission moves ' + wk(blaSlip) + '.');
+    else parts.push('BLA submission holds. Float on this path is ' + wk(flNow[m.id]/1) + ' (was ' + wk(flBase[m.id]) + ').');
+    flags.push({kind: m.kind==='output' ? 'Output' : 'Milestone', sev: s>28 ? 'red':'amber', team:m.team, mid:m.id,
+      title: m.name + ' delayed ' + wk(s),
+      detail: fmt(base[m.id], false) + ' -> ' + fmt(cur[m.id], false) + '. ' + parts.join(' '),
+      owner:'Owner: ' + leadOf(m.team), short: m.name + ' +' + wk(s) + '.'});
+  });
+  FUNCS.forEach(f => {
+    const v = (f.forecast - f.budget) / f.budget;
+    if(v > SPEND_THRESHOLD) flags.push({kind:'Spend', sev:'amber', team:FUNC_TEAM[f.name] || 'Leadership',
+      title: f.name + ' forecast is ' + Math.round(v*1000)/10 + '% over budget',
+      detail:'$' + f.forecast.toFixed(1) + 'M forecast against $' + f.budget.toFixed(1) + 'M budget. Escalated to Leadership because it is over the ' + Math.round(SPEND_THRESHOLD*100) + '% limit.',
+      owner:'Owner: Program lead with ' + leadOf(FUNC_TEAM[f.name] || 'Leadership'), short:'Forecast ' + Math.round(v*1000)/10 + '% over budget.'});
+  });
+
+  // closest non-critical path
+  let near = null;
+  MS.forEach(m => { if(!m.done && ancestors.has(m.id) && flNow[m.id] > 0 && (!near || flNow[m.id] < flNow[near])) near = m.id; });
+
+  return {cur, base, slip, flNow, flBase, critNow, critBase, edges, changed, blaSlip, flags, near, downstream};
+}
+
+/* ============================================================
+   STATE
+   ============================================================ */
+/* ---------- plan edits (added milestones, changed gaps, done ticks) ---------- */
+const PLAN_KEY = 'demeter-plan-v1';
+const ORIG_MS = JSON.parse(JSON.stringify(MS));
+const defaultPlan = () => ({seq:0, added:[], feeds:[], lags:{}, done:{}});
+const isoOk = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(D(v));
+function loadPlan(){
+  const p = defaultPlan();
+  try {
+    const s = JSON.parse(localStorage.getItem(PLAN_KEY));
+    if(s && typeof s === 'object'){
+      p.seq = Math.max(0, parseInt(s.seq,10) || 0);
+      (Array.isArray(s.added) ? s.added : []).forEach(a => {
+        if(a && /^x\d+$/.test(a.id) && typeof a.name === 'string' && TEAM_NAMES.includes(a.team) && a.lane >= 0 && a.lane < LANES.length && isoOk(a.base))
+          p.added.push({id:a.id, name:a.name.slice(0,60), team:a.team, lane:a.lane|0, base:a.base, pred:(Array.isArray(a.pred)?a.pred:[]).filter(q => Array.isArray(q) && typeof q[0]==='string').map(q => [q[0], Math.max(0, Math.min(730, parseInt(q[1],10)||0))])});
+      });
+      (Array.isArray(s.feeds) ? s.feeds : []).forEach(f => { if(f && typeof f.succ==='string' && typeof f.pred==='string') p.feeds.push({succ:f.succ, pred:f.pred, lag:Math.max(0, Math.min(730, parseInt(f.lag,10)||0))}); });
+      if(s.lags && typeof s.lags === 'object') Object.keys(s.lags).forEach(k => { const v = parseInt(s.lags[k],10); if(/^[\w]+\|[\w]+$/.test(k) && v >= 0 && v <= 730) p.lags[k] = v; });
+      if(s.done && typeof s.done === 'object') Object.keys(s.done).forEach(k => { if(/^\w+$/.test(k)) p.done[k] = !!s.done[k]; });
+    }
+  } catch(e){}
+  return p;
+}
+let plan = loadPlan();
+const savePlan = () => { try { localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); } catch(e){} };
+function topoSort(list){
+  const ids = new Set(list.map(m => m.id)), seen = new Set(), out = [];
+  let progress = true;
+  while(out.length < list.length && progress){
+    progress = false;
+    for(const m of list){
+      if(seen.has(m.id)) continue;
+      if((m.pred||[]).every(([p]) => seen.has(p))){ out.push(m); seen.add(m.id); progress = true; }
+    }
+  }
+  return out.length === list.length ? out : null;
+}
+function applyPlan(){
+  const ids = new Set(ORIG_MS.map(m => m.id).concat(plan.added.map(a => a.id)));
+  const list = JSON.parse(JSON.stringify(ORIG_MS));
+  plan.added.forEach(a => list.push({id:a.id, name:a.name, team:a.team, lane:a.lane, base:a.base, pred:a.pred.map(q => [q[0], q[1]]), added:true,
+    lbl:[a.name.length > 24 ? a.name.slice(0,23) + '…' : a.name, a.lane % 2 ? 'below' : 'above']}));
+  plan.feeds.forEach(f => { const m = list.find(x => x.id === f.succ); if(m && ids.has(f.pred) && f.pred !== f.succ) (m.pred = m.pred || []).push([f.pred, f.lag]); });
+  list.forEach(m => {
+    if(m.pred) m.pred = m.pred.filter(([p]) => ids.has(p) && p !== m.id);
+    (m.pred||[]).forEach(q => { const k = m.id + '|' + q[0]; if(plan.lags[k] != null) q[1] = plan.lags[k]; });
+    if(plan.done[m.id] != null) m.done = plan.done[m.id];
+  });
+  const sorted = topoSort(list);
+  if(!sorted){ plan = defaultPlan(); savePlan(); return applyPlan(); }
+  MS.length = 0; sorted.forEach(m => MS.push(m));
+  Object.keys(byId).forEach(k => delete byId[k]); MS.forEach(m => byId[m.id] = m);
+  ancestors.clear(); ancestors.add(TARGET);
+  (function walk(id){ (byId[id].pred||[]).forEach(([p]) => { if(!ancestors.has(p)){ ancestors.add(p); walk(p); } }); })(TARGET);
+}
+applyPlan();
+
+const KEY = 'demeter-tracker-v2';
+let slips = {...SEED_SLIPS};
+let lastA = null, allOpen = false, lastOverallText = '';
+const UPD_KEY = 'demeter-updates-v2';
+const clone = o => JSON.parse(JSON.stringify(o));
+const loadUpdates = () => {
+  const u = clone(DEFAULT_UPDATES);
+  try {
+    const s = JSON.parse(localStorage.getItem(UPD_KEY));
+    if(s && typeof s === 'object') TEAM_NAMES.forEach(n => {
+      const t = s[n]; if(!t) return;
+      ['done','blockers','decisions','next'].forEach(k => { if(Array.isArray(t[k])) u[n][k] = t[k].map(String); });
+      if(Array.isArray(t.carry)) u[n].carry = t.carry.map(c => ({t:String(c.t), closed:!!c.closed}));
+      if(['green','amber','red'].includes(t.status)) u[n].status = t.status;
+      if(typeof t.headline === 'string') u[n].headline = t.headline;
+    });
+  } catch(e){}
+  return u;
+};
+let updates = loadUpdates();
+const saveUpdates = () => { try { localStorage.setItem(UPD_KEY, JSON.stringify(updates)); } catch(e){} };
+const openTeams = new Set();
+const MEET_KEY = 'demeter-meeting-v2';
+const addDays = (ds, n) => new Date(D(ds) + n*DAY).toISOString().slice(0,10);
+// one invented earlier meeting so the history has something to open
+function seedHistory(){
+  const T = (status, headline, done, blockers, decisions, next, carry) => ({status, headline, done, blockers, decisions, next, carry});
+  const raw = {
+    'Clinical Operations': T('green','Final follow-up schedule being set.',['Follow-up visit schedule drafted for all sites','Follow-up data entry reviewed with site teams'],['Two sites behind on follow-up data entry'],[],['Confirm the site follow-up visit schedule','Send the revised forecast to the program lead by Jun 16','Send the partner the data transfer checklist'],[{t:'Close out enrollment reporting',closed:true}]),
+    'Leadership':          T('green','May close under way. Q3 JSC agenda requested.',['May close started','Q3 JSC agenda requested','Launch readiness outline started'],['Clinical forecast revision pending'],[],['Set up the variance review meeting','Confirm the partner JSC attendees','Send the launch readiness outline to the partner for comment'],[]),
+    'Product Development': T('green','Supply plan in review. Report review finishing.',['Supply plan draft reviewed','Final nonclinical report review completed','First vendor audit completed'],[],[],['Send CMC input dates to the program office','Hand over report appendices to Regulatory','Share the first audit summary with the program office'],[]),
+    'Regulatory Affairs':  T('green','Submission outline in draft.',['Submission outline v2 drafted','Input list started'],[],[],['Circulate the submission inputs list to teams','Collect an owner name for each input'],[{t:'Share outline v1 with team leads',closed:true}])
+  };
+  const upd = {}; TEAM_NAMES.forEach(n => { upd[n] = {owner:DEFAULT_UPDATES[n].owner, ...raw[n]}; });
+  return [{date:addDays(STATUS_DATE,-7), cadence:7, updates:upd}];
+}
+const freshMeeting = () => ({date:STATUS_DATE, cadence:7, history:seedHistory()});
+function cleanTeam(t){
+  const ok = a => Array.isArray(a) ? a.map(String) : [];
+  return {owner:String(t.owner||''), status:['green','amber','red'].includes(t.status)?t.status:'green', headline:String(t.headline||''),
+    done:ok(t.done), blockers:ok(t.blockers), decisions:ok(t.decisions), next:ok(t.next),
+    carry:Array.isArray(t.carry) ? t.carry.map(c => ({t:String(c.t), closed:!!c.closed})) : []};
+}
+function loadMeeting(){
+  const m = freshMeeting(), dt = /^\d{4}-\d{2}-\d{2}$/;
+  try {
+    const s = JSON.parse(localStorage.getItem(MEET_KEY));
+    if(s && dt.test(s.date) && [7,14].includes(s.cadence) && Array.isArray(s.history)){
+      const hist = s.history.filter(x => x && dt.test(x.date) && x.updates && TEAM_NAMES.every(n => x.updates[n])).map(x => {
+        const u = {}; TEAM_NAMES.forEach(n => u[n] = cleanTeam(x.updates[n])); return {date:x.date, cadence:[7,14].includes(x.cadence)?x.cadence:7, updates:u};
+      });
+      return {date:s.date, cadence:s.cadence, history:hist};
+    }
+  } catch(e){}
+  return m;
+}
+let meeting = loadMeeting();
+let viewing = null;      // index into meeting.history while looking at a past meeting
+let undoState = null, updMsg = '';
+const saveMeeting = () => { try { localStorage.setItem(MEET_KEY, JSON.stringify(meeting)); } catch(e){} };
+try {
+  const s = JSON.parse(localStorage.getItem(KEY));
+  if(s && typeof s === 'object'){
+    const clean = {};
+    Object.keys(s).forEach(k => { if(byId[k] && !byId[k].done && Number(s[k]) > 0) clean[k] = Number(s[k]); });
+    slips = clean;
+  }
+} catch(e){}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(slips)); } catch(e){} };
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function render(){
+  const A = analyze(slips);
+  const now = D(STATUS_DATE);
+
+  // overall status
+  const teamSt = TEAM_NAMES.map(n => teamStatus(n, A).st);
+  const manualOnly = TEAM_NAMES.filter(n => updates[n].status !== 'green' && !A.flags.some(f => f.team === n)).length;
+  const nItems = A.flags.length + manualOnly;
+  const red = A.blaSlip > 14 || A.flags.some(f => f.sev==='red') || teamSt.includes('red');
+  const amber = nItems > 0 || teamSt.includes('amber');
+  const lvl = red ? 'red' : amber ? 'amber' : 'green';
+  const word = lastOverallText = {red:'At risk', amber:'On track, watch ' + nItems + (nItems===1?' item':' items'), green:'On track'}[lvl];
+  const colors = {red:['var(--red-tint)','var(--red)'], amber:['var(--amber-tint)','var(--amber)'], green:['var(--green-tint)','var(--green)']}[lvl];
+  $('overall').innerHTML = `<div class="overall" style="background:${colors[0]};color:${colors[1]}"><svg width="12" height="12"><circle cx="6" cy="6" r="6" fill="currentColor"/></svg>${word}${A.blaSlip>FLAG_DAYS ? ' <small>BLA submission +' + wk(A.blaSlip) + '</small>' : ''}</div>`;
+  $('asof').innerHTML = `Status as of<br><b>${fmt(now)}</b>`;
+
+  // tiles
+  const critTeams0 = [...new Set([...A.critNow].filter(id => id!==TARGET).map(id => byId[id].team))];
+  const critTeams = critTeams0.length ? critTeams0 : ['Regulatory Affairs'];
+  const toBla = Math.round((A.cur[TARGET]-now)/DAY/7);
+  const spent = FUNCS.reduce((a,f)=>a+f.spent,0), budget = FUNCS.reduce((a,f)=>a+f.budget,0), fc = FUNCS.reduce((a,f)=>a+f.forecast,0);
+  const fcVar = (fc-budget)/budget;
+  const nearTxt = A.near ? `Closest other path: through ${byId[A.near].name}, ${wk(A.flNow[A.near])} of float` + (A.flNow[A.near]!==A.flBase[A.near] ? ` (was ${wk(A.flBase[A.near])})` : '') : 'No other path is close';
+  $('tiles').innerHTML = `
+    <div class="tile ${A.blaSlip>14?'bad':A.blaSlip>FLAG_DAYS?'warn':'ok'}"><div class="k">BLA submission, forecast</div>
+      <div class="v">${fmt(A.cur[TARGET])}</div>
+      <div class="s">${A.blaSlip>FLAG_DAYS ? '+'+wk(A.blaSlip)+' against plan' : 'On plan'}. ${toBla} weeks from this status date.</div></div>
+    <div class="tile ${A.changed?'bad':'ok'}"><div class="k">Critical path</div>
+      <div class="v">${A.changed ? 'Changed' : 'Unchanged'} <small>${esc(critTeams.join(' + '))}</small></div>
+      <div class="s">${nearTxt}.</div></div>
+    <div class="tile ${A.flags.length? (red?'bad':'warn'):'ok'}"><div class="k">Flags this week</div>
+      <div class="v">${A.flags.length} <small>${A.flags.length===1?'item':'items'}</small></div>
+      <div class="s">Raised when the critical path changes or something slips more than one week.</div></div>
+    <div class="tile ${fcVar>SPEND_THRESHOLD?'bad':fcVar>0.02?'warn':'ok'}"><div class="k">Spend to date</div>
+      <div class="v">$${spent.toFixed(1)}M <small>of $${budget.toFixed(1)}M</small></div>
+      <div class="bar"><i style="width:${spent/budget*100}%"></i></div>
+      <div class="s">Forecast at completion $${fc.toFixed(1)}M (${fcVar>=0?'+':''}${(fcVar*100).toFixed(1)}% on budget).</div></div>`;
+
+  // flags
+  $('flagCount').textContent = A.flags.length ? A.flags.length + ' open' : '';
+  const calm = A.changed
+    ? `<div class="calm bad">Critical path changed from the original plan.</div>`
+    : `<div class="calm">Critical path unchanged: ${esc(critTeams.join(' + '))} chain to the BLA.</div>`;
+  $('flags').innerHTML = (A.flags.length ? A.flags.map(f => `
+    <div class="flag ${f.sev==='red'?'red':''}"><div class="rail"></div>
+      <details class="acc"><summary class="t"><span class="tt"><em>${f.kind}</em>${esc(f.title)}</span></summary>
+      <div class="body"><div class="d">${esc(f.detail)}</div><div class="o">${esc(f.owner)}</div></div></details></div>`).join('') : '<div class="nothing">Nothing to flag. All milestones are within one week of plan.</div>') + calm;
+
+  // next three
+  const upcoming = MS.filter(m => !m.done).sort((a,b) => A.cur[a.id]-A.cur[b.id]).slice(0,3);
+  $('next').innerHTML = upcoming.map(m => {
+    const s = A.slip[m.id], days = Math.round((A.cur[m.id]-now)/DAY);
+    return `<div class="item"><div class="when">${fmt(A.cur[m.id],false)}<small>in ${days} days</small></div>
+      <div class="what"><b>${esc(m.name)}</b><div>${esc(m.team)}${s>FLAG_DAYS ? '. Was ' + fmt(A.base[m.id],false) : ''}</div></div>
+      <span class="tag ${s>FLAG_DAYS?'warn':'ok'}">${s>FLAG_DAYS ? '+'+wk(s) : 'On plan'}</span></div>`;
+  }).join('');
+
+  renderDecisions();
+
+  renderTeamsSummary(A);
+
+  // risks
+  const xferFloat = A.flNow.xfer;
+  const risks = [
+    {t:'Partner safety data transfer slips again', who:'Clinical lead', lvl:'Medium', imp:'High',
+     d: xferFloat > 0 ? `This path can slip ${wk(xferFloat)} more before the BLA date moves. Added medical review support is under evaluation.` : 'This path is now on the critical path. Any further slip moves the BLA date.'},
+    {t:'Live birth follow-up incomplete at database lock', who:'Clinical lead', lvl:'Medium', imp:'High',
+     d:'Patients lost to follow-up would delay lock. Monthly completeness report in place.'},
+    {t:'JSC decisions slip when agendas go out late', who:'Program lead', lvl:'Low', imp:'Medium',
+     d:'Agenda and pre-read go out 5 working days ahead. Open decisions carry over to the next meeting.'}
+  ];
+  $('risks').innerHTML = risks.map((r,i) => `<div class="item risk"><details class="acc"><summary><b class="tt">${i+1}. ${esc(r.t)}</b><span class="tag ${r.lvl==='Medium'&&r.imp==='High'?'warn':'mute'}">${r.lvl} x ${r.imp}</span></summary>
+    <div class="body">${esc(r.d)}<br>Owner: ${esc(r.who)}</div></details></div>`).join('');
+
+  lastA = A;
+  $('timeline').innerHTML = renderTimeline(A);
+  $('spend').innerHTML = renderSpend(A);
+  renderUpdates(A);
+  renderLogs();
+  renderPlan();
+  if(allOpen) document.querySelectorAll('details.acc').forEach(d => d.open = true);
+  renderPanel();
+}
+
+const RANK = {green:0, amber:1, red:2};
+const STATUS_LABEL = {green:'On track', amber:'Watch', red:'At risk'};
+function teamStatus(name, A){
+  const u = updates[name]; let st = u.status, text = u.headline, fromFlag = false;
+  A.flags.filter(f => f.team === name).forEach(f => { const s = f.sev==='red'?'red':'amber'; if(RANK[s] >= RANK[st]){ st = s; text = f.short || f.title; fromFlag = true; } });
+  if(fromFlag && st==='amber' && A.near && byId[A.near].team===name && A.flags.some(f => f.team===name && f.kind!=='Spend')) text += ' Float ' + wk(A.flNow[A.near]) + '.';
+  return {st, text, fromFlag};
+}
+function renderTeamsSummary(A){
+  $('teams').innerHTML = TEAM_NAMES.map(name => {
+    const {st, text} = teamStatus(name, A);
+    return `<details class="team acc st-${st}"><summary class="n"><i></i>${name}<span>${STATUS_LABEL[st]}</span></summary><p>${esc(text)}</p></details>`;
+  }).join('');
+  if(allOpen) $('teams').querySelectorAll('details').forEach(d => d.open = true);
+}
+
+/* ---------- timeline ---------- */
+function renderTimeline(A, k=1, opts={}){
+  const W = 1400, X0 = 96, X1 = 1376, T0 = D('2027-01-01'), T1 = D(opts.end || '2030-04-01');
+  const x = t => X0 + (t-T0)/(T1-T0)*(X1-X0);
+  const LH = 46*k, Y0 = 58, H = Y0 + LANES.length*LH + 44*k;
+  const ly = lane => Y0 + lane*LH + LH/2;
+  const now = D(STATUS_DATE);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Program timeline from January 2027 to March 2030">`;
+
+  // lane stripes and labels
+  LANES.forEach((n,i) => {
+    s += `<rect x="${X0-4}" y="${Y0+i*LH}" width="${X1-X0+8}" height="${LH}" fill="${i%2?'#FBF9F4':'#F2EFE7'}" rx="4"/>`;
+    s += `<text x="10" y="${ly(i)+4}" font-size="12" font-weight="650" fill="#3F5A62">${n}</text>`;
+  });
+  // year and quarter ticks
+  for(let y=2027; y<=2030; y++){
+    const xx = x(D(y+'-01-01'));
+    s += `<line x1="${xx}" x2="${xx}" y1="16" y2="${Y0+LANES.length*LH}" stroke="#DAD5C8" stroke-width="1"/>`;
+    s += `<text x="${xx+5}" y="12" font-size="12" font-weight="700" fill="#14323B">${y}</text>`;
+    [4,7,10].forEach(mo => { const q = x(D(y+'-'+String(mo).padStart(2,'0')+'-01')); if(q<X1) s += `<line x1="${q}" x2="${q}" y1="16" y2="22" stroke="#DAD5C8"/>`; });
+  }
+  // phases
+  PHASES.forEach(([n,a,b],i) => {
+    const xa = x(D(a)), xb = Math.min(x(D(b)), X1);
+    s += `<rect x="${xa+1}" y="26" width="${xb-xa-2}" height="22" rx="4" fill="${i%2?'#C9E0DD':'#DCEBE9'}"/>`;
+    const pfs = Math.min(10.5, (xb-xa-6) / (n.length*0.56*k)).toFixed(1);
+    s += `<text x="${(xa+xb)/2}" y="41" font-size="${pfs}" text-anchor="middle" fill="#14323B" font-weight="600">${n}</text>`;
+  });
+  // status line
+  s += `<line x1="${x(now)}" x2="${x(now)}" y1="22" y2="${Y0+LANES.length*LH+6}" stroke="#2F7F79" stroke-width="2" stroke-dasharray="4 3"/>`;
+  s += `<text x="${x(now)}" y="${Y0+LANES.length*LH+20}" font-size="11" font-weight="700" fill="#2F7F79" text-anchor="middle">Status ${fmt(now)}</text>`;
+
+  // critical path links
+  A.edges.forEach(([p,c]) => {
+    s += `<line x1="${x(A.cur[p])}" y1="${ly(byId[p].lane)}" x2="${x(A.cur[c])}" y2="${ly(byId[c].lane)}" stroke="#14323B" stroke-width="3.5" stroke-linecap="round" opacity=".85"/>`;
+  });
+
+  // milestones
+  const labs = [];
+  const diamond = (cx,cy,r0) => { const r = r0*k; return `${cx},${cy-r} ${cx+r},${cy} ${cx},${cy+r} ${cx-r},${cy}`; };
+  MS.forEach(m => {
+    if(m.id==='start' || m.id==='sites') return;
+    const cx = x(A.cur[m.id]), cy = ly(m.lane), slipped = !m.done && A.slip[m.id] > FLAG_DAYS, crit = A.critNow.has(m.id);
+    const tip = `${m.name}\nOriginal: ${fmt(A.base[m.id])}\nForecast: ${fmt(A.cur[m.id])}` + (m.done ? '\nDone' : (A.flNow[m.id]!==undefined ? `\nFloat: ${wk(A.flNow[m.id])}` : ''));
+    if(slipped){
+      const bx = x(A.base[m.id]);
+      s += `<line x1="${bx}" x2="${cx}" y1="${cy}" y2="${cy}" stroke="#a8650c" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+      s += `<polygon points="${diamond(bx,cy,5.5)}" fill="#FFFFFF" stroke="#a8650c" stroke-width="1.3" stroke-dasharray="2 1.5"/>`;
+    }
+    const fill = m.done ? '#76828B' : slipped ? '#e3a13a' : '#FFFFFF';
+    const stroke = m.done ? '#76828B' : slipped ? '#a8650c' : '#14323B';
+    s += `<polygon points="${diamond(cx,cy,m.bold?8:6.5)}" fill="${fill}" stroke="${stroke}" stroke-width="${crit||m.bold?2.4:1.6}"><title>${esc(tip)}</title></polygon>`;
+    if(opts.drag && !m.done) s += `<circle class="dragms" data-ms="${m.id}" cx="${cx}" cy="${cy}" r="${13*k}" fill="#ffffff" fill-opacity="0"><title>${esc(tip + '\nDrag left or right to change the date')}</title></circle>`;
+    if(m.lbl){
+      const [txt,pos,anch0] = m.lbl;
+      labs.push({m, cx, cy, slipped, txt:txt + (slipped ? ' (+' + wk(A.slip[m.id]) + ')' : ''), pos, anch: anch0 || (cx > X1-110 ? 'end' : 'middle')});
+    }
+  });
+  // labels go on top, with a light outline, and move off each other if they collide
+  const placed = [];
+  labs.sort((a,b) => (b.m.bold?1:0) - (a.m.bold?1:0) || a.cx - b.cx).forEach(L => {
+    const w = L.txt.length * 5.4 * k, other = L.pos === 'above' ? 'below' : 'above';
+    const x0 = L.anch === 'end' ? L.cx - w : L.anch === 'start' ? L.cx : L.cx - w/2;
+    const yFor = (side, lvl) => side === 'above' ? L.cy - (11 + lvl*12.5)*k : L.cy + (19 + lvl*12.5)*k;
+    const clash = (side, lvl) => { const y = yFor(side, lvl); return placed.some(p => x0 < p.x1 && x0 + w > p.x0 && Math.abs(y - p.y) < 12.5*k); };
+    const tries = [[L.pos,0],[other,0],[L.pos,1],[other,1]];
+    const pick = tries.find(([sd,l]) => !clash(sd,l)) || tries[0];
+    const y = yFor(pick[0], pick[1]);
+    placed.push({x0, x1:x0+w, y});
+    s += `<text x="${L.cx}" y="${y}" font-size="10.5" text-anchor="${L.anch}" fill="${L.slipped?'#a8650c':'#2C4A52'}" font-weight="${L.m.bold?700:(L.slipped?650:500)}" stroke="${L.m.lane%2 ? '#FBF9F4' : '#F2EFE7'}" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" pointer-events="none">${esc(L.txt)}</text>`;
+  });
+  // open decisions
+  (opts.decisions || []).forEach((d,i) => {
+    const cx = x(D(d.due));
+    if(cx < X0 || cx > X1) return;
+    s += `<circle cx="${cx}" cy="${ly(LANES.length-1) + ((i%3)-1)*11*k}" r="${4.4*k}" fill="#2F7F79" stroke="#fff" stroke-width="1.2"><title>${esc('Decision needed by ' + fmt(D(d.due)) + ': ' + d.title)}</title></circle>`;
+  });
+  // legend
+  const lgY = H-6;
+  const lgX = k>1 ? 300 : 430;
+  s += `<g font-size="11" fill="#3F5A62">
+    <polygon points="${diamond(lgX,lgY-4,5)}" fill="#76828B"/><text x="${lgX+10*k}" y="${lgY}">Done</text>
+    <polygon points="${diamond(lgX+60*k,lgY-4,5)}" fill="#FFFFFF" stroke="#14323B" stroke-width="1.5"/><text x="${lgX+70*k}" y="${lgY}">Upcoming</text>
+    <polygon points="${diamond(lgX+150*k,lgY-4,5)}" fill="#e3a13a" stroke="#a8650c" stroke-width="1.5"/><text x="${lgX+160*k}" y="${lgY}">Slipped more than 1 week (dashed diamond = original date)</text>
+    <line x1="${lgX+470*k}" x2="${lgX+500*k}" y1="${lgY-4}" y2="${lgY-4}" stroke="#14323B" stroke-width="3.5" stroke-linecap="round"/><text x="${lgX+508*k}" y="${lgY}">Critical path</text>${opts.decisions ? `<circle cx="${lgX+610*k}" cy="${lgY-4}" r="${4.4*k}" fill="#2F7F79"/><text x="${lgX+620*k}" y="${lgY}">Open decision</text>` : ''}</g>`;
+  s += '</svg>';
+  return s.replace(/font-size="([\d.]+)"/g, (m,n) => 'font-size="' + (n*k).toFixed(1) + '"');
+}
+
+/* ---------- spend chart ---------- */
+function renderSpend(A, big){
+  const W = big ? 860 : 520, H = big ? 380 : 250, L = 38, R = 78, T = 14, B = 28;
+  const T0 = D('2027-01-01'), T1 = D('2029-12-31'), YMAX = 90;
+  const x = t => L + (t-T0)/(T1-T0)*(W-L-R);
+  const y = v => T + (1 - v/YMAX)*(H-T-B);
+  const now = D(STATUS_DATE);
+  // cumulative arrays
+  let cum = 0, plan = [[T0,0]]; PLAN_Q.forEach(q => { cum += q[1]; plan.push([D(q[0]), cum]); });
+  const planAt = t => { for(let i=1;i<plan.length;i++){ if(t<=plan[i][0]){ const a=plan[i-1], b=plan[i]; return a[1] + (b[1]-a[1])*(t-a[0])/(b[0]-a[0]); } } return plan[plan.length-1][1]; };
+  cum = 0; const act = [[T0,0]]; PLAN_Q.forEach(q => { if(q[2]!==null){ cum += q[2]; act.push([D(q[0]), cum]); } });
+  const spent = FUNCS.reduce((a,f)=>a+f.spent,0), budget = FUNCS.reduce((a,f)=>a+f.budget,0), fc = FUNCS.reduce((a,f)=>a+f.forecast,0);
+  act.push([now, spent]);
+  const p0 = planAt(now), k = (fc-spent)/(budget-p0);
+  const fcl = [[now, spent]]; plan.forEach(p => { if(p[0] > now) fcl.push([p[0], spent + (p[1]-p0)*k]); });
+  const path = pts => pts.map((p,i) => (i?'L':'M') + x(p[0]).toFixed(1) + ',' + y(p[1]).toFixed(1)).join(' ');
+
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Cumulative spend, plan, actual and forecast">`;
+  [0,30,60,90].forEach(v => { s += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#EEEAE0"/><text x="${L-6}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="#76828B">${v}</text>`; });
+  [2027,2028,2029].forEach(yr => { const xx = x(D(yr+'-01-01')); s += `<text x="${xx+4}" y="${H-8}" font-size="11" fill="#3F5A62" font-weight="600">${yr}</text><line x1="${xx}" x2="${xx}" y1="${T}" y2="${H-B}" stroke="#EEEAE0"/>`; });
+  s += `<line x1="${x(now)}" x2="${x(now)}" y1="${T}" y2="${H-B}" stroke="#2F7F79" stroke-dasharray="4 3" stroke-width="1.5"/>`;
+  s += `<path d="${path(plan)}" fill="none" stroke="#76828B" stroke-width="2"/>`;
+  s += `<path d="${path(fcl)}" fill="none" stroke="#a8650c" stroke-width="2.4" stroke-dasharray="5 4"/>`;
+  s += `<path d="${path(act)}" fill="none" stroke="#2F7F79" stroke-width="3"/>`;
+  s += `<circle cx="${x(now)}" cy="${y(spent)}" r="4.5" fill="#2F7F79"/>`;
+  const ex = W-R+6;
+  s += `<text x="${ex}" y="${y(budget)+4}" font-size="11.5" fill="#3F5A62"><tspan font-weight="700">Budget</tspan></text><text x="${ex}" y="${y(budget)+17}" font-size="11.5" fill="#3F5A62">$${budget.toFixed(1)}M</text>`;
+  s += `<text x="${ex}" y="${y(fc)-12}" font-size="11.5" fill="#a8650c"><tspan font-weight="700">Forecast</tspan></text><text x="${ex}" y="${y(fc)+1}" font-size="11.5" fill="#a8650c">$${fc.toFixed(1)}M</text>`;
+  s += `<text x="${x(now)-8}" y="${y(spent)-10}" font-size="11.5" fill="#2F7F79" text-anchor="end" font-weight="700">Spent $${spent.toFixed(1)}M</text>`;
+  s += `<text x="${x(D('2027-08-15'))}" y="${y(planAt(D('2027-08-15')))+22}" font-size="11" fill="#76828B" text-anchor="middle">Plan</text>`;
+  s += '</svg>';
+  return s;
+}
+
+/* ---------- date change panel ---------- */
+function renderPanel(){
+  $('msSel').innerHTML = MS.filter(m => !m.done && m.id !== 'act').map(m => `<option value="${m.id}">${esc(m.name)} (${fmt(D(m.base),false)} ${D(m.base)<=D(STATUS_DATE)?'':''})</option>`).join('');
+  const keys = Object.keys(slips).filter(k => slips[k] > 0);
+  $('chips').innerHTML = keys.length ? keys.map(k => `<span class="chip">${esc(byId[k].name)}: +${wk(slips[k])}<button data-k="${k}" title="Remove this change" aria-label="Remove change">&times;</button></span>`).join('') : '<span style="font-size:12.5px;color:var(--soft)">No date changes. The plan is at its original dates.</span>';
+  $('chips').querySelectorAll('button').forEach(b => b.onclick = () => { delete slips[b.dataset.k]; save(); render(); });
+}
+$('tryBtn').onclick = () => $('panel').classList.toggle('open');
+$('applyBtn').onclick = () => {
+  const id = $('msSel').value, w = Math.max(0, Math.min(52, parseInt($('wkIn').value,10) || 0));
+  if(w === 0) delete slips[id]; else slips[id] = w*7;
+  save(); render();
+};
+$('resetBtn').onclick = () => { slips = {...SEED_SLIPS}; updates = clone(DEFAULT_UPDATES); meeting = freshMeeting(); viewing = null; undoState = null; updMsg = ''; logs = clone(DEFAULT_LOGS); plan = defaultPlan(); applyPlan(); savePlan(); planMsg = ''; planUndo = null; logSec = 'risks'; logHide = false; save(); saveUpdates(); saveMeeting(); saveLogs(); render(); };
+
+/* ---------- team updates ---------- */
+const lastMeetingDate = () => meeting.history.length ? meeting.history[meeting.history.length-1].date : addDays(meeting.date, -meeting.cadence);
+const prevMeetingDate = i => i > 0 ? meeting.history[i-1].date : addDays(meeting.history[i].date, -meeting.history[i].cadence);
+const dlabel = ds => fmt(D(ds), false);
+const dlabelY = ds => fmt(D(ds));
+function listHtml(team, sec, items, ro){
+  return `<ul data-team="${team}" data-sec="${sec}">${items.map(t => `<li${ro?'':' contenteditable="true" spellcheck="false"'}>${esc(t)}</li>`).join('')}</ul>${ro?'':`<button class="addbtn noprint" data-add="${sec}" data-team="${team}">+ Add</button>`}`;
+}
+function carryHtml(team, items, ro){
+  return `<ul data-team="${team}" data-sec="carry">${items.map(c => `<li><input type="checkbox" ${c.closed?'checked':''} ${ro?'disabled':''} aria-label="Closed"><span${ro?'':' contenteditable="true" spellcheck="false"'}>${esc(c.t)}</span></li>`).join('')}</ul>${ro?'':`<button class="addbtn noprint" data-add="carry" data-team="${team}">+ Add</button>`}`;
+}
+function renderTools(){
+  const ro = viewing !== null;
+  const opts = [`<option value="cur" ${ro?'':'selected'}>Current meeting (${dlabelY(meeting.date)})</option>`]
+    .concat(meeting.history.map((x,i) => ({x,i})).reverse().map(({x,i}) => `<option value="${i}" ${viewing===i?'selected':''}>${dlabelY(x.date)}</option>`)).join('');
+  $('updTools').innerHTML = `<label>Viewing <select id="viewSel">${opts}</select></label>
+    <label>Meetings <select id="cadSel" ${ro?'disabled':''}><option value="7" ${meeting.cadence===7?'selected':''}>Weekly</option><option value="14" ${meeting.cadence===14?'selected':''}>Every two weeks</option></select></label>
+    <span class="grow">${ro ? 'Read-only copy. Nothing here can be changed.' : `Closing this meeting starts the one on <b>${dlabelY(addDays(meeting.date, meeting.cadence))}</b>.`}</span>
+    ${ro ? '<button class="btn" id="backBtn">Back to current meeting</button>' : '<button class="btn noprint" id="agendaBtn">Create agenda</button><button class="btn primary" id="closeBtn">Close this meeting</button>'}`;
+}
+function renderUpdates(A){
+  const snap = viewing !== null ? meeting.history[viewing] : null, ro = !!snap, src = snap ? snap.updates : updates;
+  renderTools();
+  $('updMsg').innerHTML = ro ? `<div class="upd-ro">Showing the meeting of <b>${dlabelY(snap.date)}</b> as it was when closed.</div>`
+    : (updMsg ? `<div class="upd-msg"><span>${esc(updMsg)}</span>${undoState ? '<button class="btn" id="undoBtn">Undo</button>' : ''}</div>` : '');
+  const prev = ro ? prevMeetingDate(viewing) : lastMeetingDate();
+  $('updBody').innerHTML = TEAM_NAMES.map(name => {
+    const u = src[name], eff = ro ? {st:u.status, text:u.headline} : teamStatus(name, A), fl = ro ? [] : A.flags.filter(f => f.team === name);
+    const open = (openTeams.has(name) || allOpen) ? 'open' : '';
+    const ce = ro ? '' : ' contenteditable="true" spellcheck="false"';
+    return `<details class="tu acc ${eff.st}" data-team="${name}" ${open}>
+      <summary><span class="nm">${name}</span><span class="ow">${esc(u.owner)}</span><span class="hd">${esc(eff.text)}</span><span class="pill ${eff.st}">${STATUS_LABEL[eff.st]}</span></summary>
+      <div class="tu-body">
+        <div class="tu-top"><label>Status <select data-status="${name}" ${ro?'disabled':''}>${['green','amber','red'].map(s => `<option value="${s}" ${u.status===s?'selected':''}>${STATUS_LABEL[s]}</option>`).join('')}</select></label>
+          <span>One-line headline</span><div class="hl"${ce} data-hl="${name}">${esc(u.headline)}</div></div>
+        ${fl.length ? `<div class="tu-flag"><b>Flagged by the tracker</b>${fl.map(f => esc(f.title)).join('. ')}.${eff.st!==u.status ? ' The status above is raised from the flag.' : ''}</div>` : ''}
+        <div class="tu-grid">
+          <div class="tu-sec"><h4>Accomplishments</h4>${listHtml(name,'done',u.done,ro)}</div>
+          <div class="tu-sec"><h4>Blockers</h4>${listHtml(name,'blockers',u.blockers,ro)}</div>
+          <div class="tu-sec"><h4>Decisions needed</h4>${listHtml(name,'decisions',u.decisions,ro)}</div>
+          <div class="tu-sec"><h4>Next steps</h4>${listHtml(name,'next',u.next,ro)}</div>
+        </div>
+        <div class="tu-carry"><h4>Carried over from the last meeting (${dlabel(prev)})</h4>${carryHtml(name,u.carry,ro)}</div>
+      </div></details>`;
+  }).join('');
+  updStats(A);
+}
+function updStats(A){
+  A = A || lastA;
+  const ro = viewing !== null, src = ro ? meeting.history[viewing].updates : updates;
+  const all = TEAM_NAMES.map(n => src[n]);
+  const sum = f => all.reduce((a,u) => a + f(u), 0);
+  const openC = sum(u => u.carry.filter(c => !c.closed).length), closedC = sum(u => u.carry.filter(c => c.closed).length);
+  const blockers = sum(u => u.blockers.length), decisions = sum(u => u.decisions.length);
+  const reported = all.filter(u => u.done.length > 0).length;
+  const date = ro ? meeting.history[viewing].date : meeting.date, prev = ro ? prevMeetingDate(viewing) : lastMeetingDate();
+  $('updStats').innerHTML = `
+    <div class="ustat"><span>Teams reporting</span><b>${reported} of ${TEAM_NAMES.length}</b><small>Meeting ${dlabel(date)}</small></div>
+    <div class="ustat"><span>Carried-over items</span><b>${openC} open</b><small>${closedC} closed since ${dlabel(prev)}</small></div>
+    <div class="ustat"><span>Blockers</span><b>${blockers}</b><small>${ro ? 'As recorded then' : A.flags.length + ' more flagged by the tracker'}</small></div>
+    <div class="ustat"><span>Decisions needed</span><b>${decisions}</b><small>${ro ? 'As recorded then' : 'Also on the Summary page'}</small></div>`;
+}
+function syncList(ul){
+  if(viewing !== null) return;
+  const team = ul.dataset.team, sec = ul.dataset.sec;
+  if(sec === 'carry'){
+    [...ul.children].forEach(li => { if(!li.querySelector('span').textContent.trim()) li.remove(); });
+    updates[team].carry = [...ul.children].map(li => ({t: li.querySelector('span').textContent.trim(), closed: li.querySelector('input').checked}));
+  } else {
+    [...ul.children].forEach(li => { if(!li.textContent.trim()) li.remove(); });
+    updates[team][sec] = [...ul.children].map(li => li.textContent.trim());
+  }
+  saveUpdates(); updStats(); renderTeamsSummary(lastA);
+}
+function closeMeeting(){
+  undoState = clone({updates, meeting});
+  meeting.history.push({date:meeting.date, cadence:meeting.cadence, updates:clone(updates)});
+  TEAM_NAMES.forEach(n => {
+    const u = updates[n], seen = new Set();
+    u.carry = [...u.carry.filter(c => !c.closed), ...u.next.map(t => ({t, closed:false}))].filter(c => { const k = c.t.toLowerCase(); if(seen.has(k)) return false; seen.add(k); return true; });
+    u.done = []; u.next = [];
+  });
+  const old = meeting.date;
+  meeting.date = addDays(meeting.date, meeting.cadence);
+  updMsg = `Saved the ${dlabel(old)} meeting to history. The ${dlabel(meeting.date)} meeting is open. Open items and last meeting's next steps are carried over.`;
+  saveUpdates(); saveMeeting(); render();
+}
+function undoClose(){
+  if(!undoState) return;
+  updates = undoState.updates; meeting = undoState.meeting; undoState = null; updMsg = '';
+  saveUpdates(); saveMeeting(); render();
+}
+/* ---------- meeting agenda ---------- */
+function agendaText(){
+  const U = updates, bits = k => TEAM_NAMES.flatMap(n => U[n][k].map(t => ({n, t})));
+  const decs = bits('decisions'), blks = bits('blockers');
+  const strip = t => t.replace(/\s*\(due[^)]*\)\s*$/i,'').replace(/[.]+$/,'');
+  const low = t => t.replace(/^./, c => c.toLowerCase());
+  const topics = decs.slice(0,2).map(d => low(strip(d.t)));
+  let head = topics.length ? 'Key topics: ' + topics.join(' and ') + '.' : 'Key topics: team status and next steps.';
+  if(blks.length) head += ' Main blocker: ' + low(strip(blks[0].t)) + '.';
+  const sec = (title, rows) => rows.length ? ['', title, ...rows.map(r => '- ' + r)] : [];
+  const byTeam = k => bits(k).map(x => x.n + ': ' + x.t);
+  return [
+    'Project Demeter program meeting',
+    dlabelY(meeting.date),
+    '', head,
+    ...sec('Done this period', bits('done').map(x => x.t)),
+    ...sec('Team status', TEAM_NAMES.map(n => n + ' (' + STATUS_LABEL[U[n].status] + '): ' + U[n].headline)),
+    ...sec('Decisions needed', byTeam('decisions')),
+    ...sec('Blockers', byTeam('blockers')),
+    ...sec('Next steps', byTeam('next'))
+  ].join('\n');
+}
+function openAgenda(){
+  let m = document.getElementById('agendaModal');
+  if(!m){
+    m = document.createElement('div'); m.id = 'agendaModal'; m.className = 'modal noprint';
+    m.innerHTML = '<div class="modal-box" role="dialog" aria-label="Meeting agenda"><h3>Meeting agenda</h3><p>Edit the text if you like, then copy it into an email.</p><textarea id="agendaTxt" spellcheck="false"></textarea><div class="modal-btns"><span id="agendaMsg"></span><button class="btn" id="agendaClose">Close</button><button class="btn primary" id="agendaCopy">Copy text</button></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', async e => {
+      if(e.target === m || e.target.id === 'agendaClose'){ m.hidden = true; return; }
+      if(e.target.id === 'agendaCopy'){
+        const t = $('agendaTxt'); t.select();
+        let ok = false;
+        try { await navigator.clipboard.writeText(t.value); ok = true; } catch(_){ try { ok = document.execCommand('copy'); } catch(__){} }
+        $('agendaMsg').textContent = ok ? 'Copied.' : 'Press Cmd+C to copy.';
+      }
+    });
+    document.addEventListener('keydown', e => { if(e.key === 'Escape') m.hidden = true; });
+  }
+  $('agendaTxt').value = agendaText(); $('agendaMsg').textContent = ''; m.hidden = false; $('agendaTxt').focus();
+}
+const updBody = $('updBody');
+updBody.addEventListener('focusout', e => {
+  const t = e.target;
+  if(viewing !== null) return;
+  if(t.dataset && t.dataset.hl){ updates[t.dataset.hl].headline = t.textContent.trim(); saveUpdates(); renderTeamsSummary(lastA); return; }
+  const ul = t.closest && t.closest('ul[data-sec]'); if(ul) syncList(ul);
+});
+updBody.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.isContentEditable){ e.preventDefault(); e.target.blur(); } });
+updBody.addEventListener('paste', e => { if(e.target.isContentEditable){ e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData.getData('text/plain') || '').replace(/\s+/g,' ')); } });
+updBody.addEventListener('click', e => {
+  const b = e.target.closest('[data-add]'); if(!b) return;
+  const ul = b.parentElement.querySelector(`ul[data-sec="${b.dataset.add}"]`), li = document.createElement('li');
+  if(b.dataset.add === 'carry'){ li.innerHTML = '<input type="checkbox" aria-label="Closed"><span contenteditable="true" spellcheck="false"></span>'; ul.appendChild(li); li.querySelector('span').focus(); }
+  else { li.contentEditable = 'true'; li.spellcheck = false; ul.appendChild(li); li.focus(); }
+});
+updBody.addEventListener('change', e => {
+  const t = e.target;
+  if(viewing !== null) return;
+  if(t.dataset && t.dataset.status){ updates[t.dataset.status].status = t.value; saveUpdates(); render(); }
+  else if(t.type === 'checkbox'){ syncList(t.closest('ul')); }
+});
+updBody.addEventListener('toggle', e => { const d = e.target, n = d.dataset && d.dataset.team; if(n && d.classList.contains('tu')){ d.open ? openTeams.add(n) : openTeams.delete(n); } }, true);
+$('updTools').addEventListener('change', e => {
+  if(e.target.id === 'viewSel'){ viewing = e.target.value === 'cur' ? null : parseInt(e.target.value, 10); renderUpdates(lastA); }
+  if(e.target.id === 'cadSel'){ meeting.cadence = parseInt(e.target.value, 10); saveMeeting(); renderUpdates(lastA); }
+});
+$('updTools').addEventListener('click', e => {
+  if(e.target.id === 'closeBtn') closeMeeting();
+  if(e.target.id === 'agendaBtn') openAgenda();
+  if(e.target.id === 'backBtn'){ viewing = null; renderUpdates(lastA); }
+});
+$('updMsg').addEventListener('click', e => { if(e.target.id === 'undoBtn') undoClose(); });
+
+/* ---------- plan tab ---------- */
+const PL = {W:1400, X0:96, X1:1376, T0:D('2027-01-01'), T1:D('2030-07-01')};   // same scale as renderTimeline, with room for slips
+let planMsg = '', planUndo = null;
+const isoDate = t => new Date(t).toISOString().slice(0,10);
+function moveNote(id, reqDays){
+  const A = analyze(slips), m = byId[id];
+  let t = `${m.name}: ${fmt(A.cur[id])}.`;
+  if(reqDays < 0) t += ' It cannot be earlier than the original date.';
+  else if(A.cur[id] > D(m.base) + reqDays*DAY + DAY/2) t += ' Held here because an earlier step needs more time first.';
+  t += A.blaSlip > 0 ? ` BLA submission is ${fmt(A.cur[TARGET])} (+${wk(A.blaSlip)}).` : ' BLA submission holds.';
+  return t;
+}
+function planCommit(before, note){
+  planUndo = before; planMsg = note; savePlan(); save(); render();
+}
+function renderPlan(live){
+  const A = analyze(slips), now = D(STATUS_DATE);
+  const openDecisions = logs.decisions.filter(d => d.status !== 'Made' && d.due);
+  $('planGantt').innerHTML = renderTimeline(A, 1.2, {drag:true, decisions:openDecisions, end:'2030-07-01'});
+  const n = MS.length, slipped = MS.filter(m => !m.done && A.slip[m.id] > FLAG_DAYS).length, crit = A.critNow.size;
+  $('planStats').innerHTML = `
+    <div class="ustat"><span>BLA submission</span><b>${fmt(A.cur[TARGET])}</b><small>${A.blaSlip > FLAG_DAYS ? '+' + wk(A.blaSlip) + ' against plan' : 'On plan'}</small></div>
+    <div class="ustat"><span>Milestones</span><b>${n}</b><small>${MS.filter(m => m.done).length} done, ${MS.filter(m => m.added).length} added</small></div>
+    <div class="ustat"><span>Slipped over 1 week</span><b>${slipped}</b><small>${A.flags.length} flags on the Summary page</small></div>
+    <div class="ustat"><span>On the critical path</span><b>${crit}</b><small>${A.changed ? 'Path has changed' : 'Path unchanged'}</small></div>`;
+  $('planTools').innerHTML = `<button class="btn primary" id="planAddBtn">+ Add milestone</button>
+    <span class="grow">Drag a diamond on the chart, or use the table. Both change the same dates.</span>
+    <button class="btn" id="planResetBtn">Reset plan</button>`;
+  $('planMsg').innerHTML = planMsg ? `<div class="upd-msg"><span>${esc(planMsg)}</span>${planUndo ? '<button class="btn" id="planUndoBtn">Undo</button>' : ''}</div>` : '';
+  const rows = MS.slice().sort((a,b) => D(a.base) - D(b.base) || a.name.localeCompare(b.name)).map(m => {
+    const sl = A.slip[m.id], inPath = ancestors.has(m.id);
+    const chg = m.done ? '<span class="grey">Done</span>' : sl > FLAG_DAYS ? `<span class="tag warn">+${wk(sl)}</span>` : sl > 0 ? `<span class="tag mute">+${sl} days</span>` : '<span class="tag ok">On plan</span>';
+    const flt = (!m.done && inPath) ? (A.flNow[m.id] <= 0 ? '0 (critical)' : wk(A.flNow[m.id])) : '<span class="grey">n/a</span>';
+    const deps = (m.pred||[]).length ? m.pred.map(([p,lag]) => `<span class="dep">${esc(byId[p].name)}, at least <input type="number" min="0" max="730" step="1" value="${lag}" data-act="lag" data-p="${p}" aria-label="Minimum days after ${esc(byId[p].name)}"> days after</span>`).join('') : '<span class="grey">Starts the plan</span>';
+    return `<tr data-id="${m.id}" class="${m.done?'done':''} ${A.critNow.has(m.id)?'crit':''}">
+      <td>${esc(m.name)}${m.added ? '<span class="tag mute">Added</span>' : ''}</td><td>${esc(m.team)}</td><td>${fmt(A.base[m.id])}</td>
+      <td style="white-space:nowrap"><input type="date" data-act="date" value="${isoDate(A.cur[m.id])}" min="${m.base}" max="2030-12-31" ${m.done?'disabled':''} aria-label="Forecast date for ${esc(m.name)}"></td>
+      <td>${chg}</td><td>${deps}</td><td>${flt}</td>
+      <td><input type="checkbox" data-act="done" ${m.done?'checked':''} aria-label="Done"></td>
+      <td>${m.added ? `<button class="lx" data-act="del" title="Remove this milestone" aria-label="Remove this milestone">&times;</button>` : ''}</td></tr>`;
+  }).join('');
+  $('planTable').innerHTML = `<table class="dt pt"><thead><tr><th>Milestone</th><th>Team</th><th>Original date</th><th>Forecast date</th><th>Change</th><th>Depends on</th><th>Float</th><th>Done</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="hint" style="font-size:12px;color:var(--soft);margin:8px 0 0">A bar on the left marks a milestone on the critical path. Float is how long a step can slip before the BLA date moves.</p>`;
+  $('planSpend').innerHTML = spendTable();
+}
+
+/* drag a diamond on the chart */
+$('planGantt').addEventListener('pointerdown', e => {
+  const h = e.target.closest && e.target.closest('[data-ms]'); if(!h) return;
+  const id = h.dataset.ms, m = byId[id]; if(!m || m.done) return;
+  e.preventDefault();
+  const rect = $('planGantt').querySelector('svg').getBoundingClientRect(), base = D(m.base);
+  const before = clone({plan, slips}); let moved = false, req = 0;
+  const move = ev => {
+    const vx = (ev.clientX - rect.left) / rect.width * PL.W;
+    const t = PL.T0 + (vx - PL.X0) / (PL.X1 - PL.X0) * (PL.T1 - PL.T0);
+    req = Math.round((t - base) / DAY);
+    const sl = Math.max(0, Math.min(540, req));
+    if(moved && sl === (slips[id]||0)) return;
+    moved = true; if(sl > 0) slips[id] = sl; else delete slips[id];
+    renderPlan(true); $('planMsg').innerHTML = `<div class="upd-msg"><span>${esc(moveNote(id, req))}</span></div>`;
+  };
+  const up = () => {
+    window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+    if(moved) planCommit(before, moveNote(id, req));
+  };
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+});
+
+/* edit in the table */
+$('planTable').addEventListener('change', e => {
+  const t = e.target, tr = t.closest('tr'), act = t.dataset && t.dataset.act; if(!tr || !act) return;
+  const id = tr.dataset.id, m = byId[id], before = clone({plan, slips}); if(!m) return;
+  if(act === 'date'){
+    if(!isoOk(t.value)){ render(); return; }
+    const req = Math.round((D(t.value) - D(m.base)) / DAY), sl = Math.max(0, Math.min(540, req));
+    if(sl > 0) slips[id] = sl; else delete slips[id];
+    planCommit(before, moveNote(id, req));
+  } else if(act === 'lag'){
+    const v = parseInt(t.value, 10); if(!(v >= 0)){ render(); return; }
+    plan.lags[id + '|' + t.dataset.p] = Math.min(730, v); applyPlan();
+    const A = analyze(slips);
+    planCommit(before, `Gap changed: ${byId[id].name} now needs at least ${Math.min(730, v)} days after ${byId[t.dataset.p].name}. ` + (A.blaSlip > 0 ? `BLA submission is ${fmt(A.cur[TARGET])} (+${wk(A.blaSlip)}).` : 'BLA submission holds.'));
+  } else if(act === 'done'){
+    plan.done[id] = t.checked; if(t.checked) delete slips[id]; applyPlan();
+    planCommit(before, `${m.name} marked ${t.checked ? 'done, fixed at its original date' : 'not done'}.`);
+  }
+});
+$('planTable').addEventListener('click', e => {
+  const b = e.target.closest('[data-act="del"]'); if(!b) return;
+  const id = b.closest('tr').dataset.id, before = clone({plan, slips}), name = byId[id].name;
+  plan.added = plan.added.filter(a => a.id !== id); plan.feeds = plan.feeds.filter(f => f.pred !== id && f.succ !== id);
+  Object.keys(plan.lags).forEach(k => { if(k.split('|').includes(id)) delete plan.lags[k]; });
+  delete plan.done[id]; delete slips[id]; applyPlan();
+  planCommit(before, `Removed ${name} from the plan.`);
+});
+
+/* toolbar, undo, add form */
+const fillSel = (el, items, blank) => { el.innerHTML = (blank ? `<option value="">${blank}</option>` : '') + items.map(([v,l]) => `<option value="${v}">${esc(l)}</option>`).join(''); };
+function openPlanForm(){
+  fillSel($('pfTeam'), TEAM_NAMES.map(t => [t,t]));
+  fillSel($('pfLane'), LANES.map((l,i) => [i,l]));
+  const list = MS.filter(m => m.id !== 'start').map(m => [m.id, m.name + ' (' + fmt(D(m.base), false) + ')']);
+  fillSel($('pfAfter'), list, 'Nothing, it stands alone');
+  fillSel($('pfBefore'), MS.filter(m => !m.done).map(m => [m.id, m.name + ' (' + fmt(D(m.base), false) + ')']), 'Nothing, it feeds no other step');
+  $('pfName').value = ''; $('pfDate').value = addDays(STATUS_DATE, 60); $('pfGap1').value = 7; $('pfGap2').value = 7; $('pfErr').textContent = '';
+  $('planForm').hidden = false; $('pfName').focus();
+}
+$('planTools').addEventListener('click', e => {
+  if(e.target.id === 'planAddBtn') openPlanForm();
+  if(e.target.id === 'planResetBtn'){ plan = defaultPlan(); slips = {...SEED_SLIPS}; applyPlan(); planUndo = null; planMsg = 'Plan reset to the starting dates and milestones.'; savePlan(); save(); render(); }
+});
+$('planMsg').addEventListener('click', e => {
+  if(e.target.id !== 'planUndoBtn' || !planUndo) return;
+  plan = planUndo.plan; slips = planUndo.slips; planUndo = null; planMsg = 'Change undone.'; applyPlan(); savePlan(); save(); render();
+});
+$('pfCancel').onclick = () => { $('planForm').hidden = true; };
+$('planForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const err = m => { $('pfErr').textContent = m; };
+  const name = $('pfName').value.trim(), after = $('pfAfter').value, before = $('pfBefore').value, date = $('pfDate').value;
+  const g1 = Math.max(0, Math.min(730, parseInt($('pfGap1').value,10) || 0)), g2 = Math.max(0, Math.min(730, parseInt($('pfGap2').value,10) || 0));
+  if(!name) return err('Give the milestone a name.');
+  if(!isoOk(date) || date < '2027-01-01' || date > '2030-03-31') return err('Pick a date between Jan 2027 and Mar 2030.');
+  if(after && before && after === before) return err('The same step cannot come both before and after it.');
+  if(before && after){
+    const up = new Set(); (function walk(id){ if(up.has(id)) return; up.add(id); (byId[id].pred||[]).forEach(([p]) => walk(p)); })(after);
+    if(up.has(before)) return err('That would make a loop. The later step already depends on the earlier one.');
+  }
+  const snap = clone({plan, slips});
+  let base = date; if(after){ const need = isoDate(D(byId[after].base) + g1*DAY); if(need > base) base = need; }
+  const id = 'x' + (++plan.seq);
+  plan.added.push({id, name, team:$('pfTeam').value, lane:parseInt($('pfLane').value,10), base, pred: after ? [[after, g1]] : []});
+  if(before) plan.feeds.push({succ:before, pred:id, lag:g2});
+  applyPlan();
+  const A = analyze(slips);
+  let note = `Added ${name} on ${fmt(D(base))}.` + (base !== date ? ' Moved from the date you picked because it needs ' + g1 + ' days after the step before it.' : '');
+  note += A.blaSlip > 0 ? ` BLA submission is now ${fmt(A.cur[TARGET])} (+${wk(A.blaSlip)}).` : ' BLA submission holds.';
+  $('planForm').hidden = true; planCommit(snap, note);
+});
+
+/* ---------- logs ---------- */
+const LOG_KEY = 'demeter-logs-v1';
+const LV = ['Low','Medium','High'];
+const LOG_DEFS = {
+  risks:{label:'Risks', noun:'risk', closed:'Closed', hint:'Likelihood and impact are the owner\'s call. Review by is when the owner looks at the risk again.', cols:[
+    {k:'title',h:'Risk',t:'text',w:'24%'}, {k:'owner',h:'Owner',t:'text',w:'13%'}, {k:'likelihood',h:'Likelihood',t:'sel',o:LV}, {k:'impact',h:'Impact',t:'sel',o:LV},
+    {k:'mitigation',h:'What we are doing',t:'text',w:'28%'}, {k:'due',h:'Review by',t:'date'}, {k:'status',h:'Status',t:'sel',o:['Open','Watching','Closed']}]},
+  issues:{label:'Issues', noun:'issue', closed:'Closed', hint:'An issue is a risk that has happened. Each one has an owner, a date and a next step.', cols:[
+    {k:'title',h:'Issue',t:'text',w:'26%'}, {k:'owner',h:'Owner',t:'text',w:'13%'}, {k:'raised',h:'Raised',t:'date'}, {k:'due',h:'Due',t:'date'},
+    {k:'status',h:'Status',t:'sel',o:['Open','In progress','Closed']}, {k:'next',h:'Next step',t:'text',w:'30%'}]},
+  decisions:{label:'Decisions', noun:'decision', closed:'Made', hint:'Open decisions also appear on the Summary page. Mark one Made and write down what was decided, so the reason is easy to find later.', cols:[
+    {k:'title',h:'Decision',t:'text',w:'20%'}, {k:'detail',h:'Background',t:'text',w:'24%'}, {k:'owner',h:'Who decides',t:'text',w:'13%'}, {k:'due',h:'Needed by',t:'date'},
+    {k:'status',h:'Status',t:'sel',o:['Open','Made']}, {k:'outcome',h:'What was decided',t:'text',w:'22%'}]},
+  actions:{label:'Actions', noun:'action', closed:'Done', hint:'Actions come out of meetings. Anything past its due date and not done shows as overdue.', cols:[
+    {k:'title',h:'Action',t:'text',w:'34%'}, {k:'owner',h:'Owner',t:'text',w:'16%'}, {k:'due',h:'Due',t:'date'}, {k:'status',h:'Status',t:'sel',o:['Open','Done']}, {k:'source',h:'Came from',t:'text',w:'18%'}]},
+  delays:{label:'Delays', noun:'delay', closed:null, hint:'A record of delays that already happened, with the cause and the weeks lost. The date-change panel at the top is a what-if and does not write here.', cols:[
+    {k:'milestone',h:'Milestone',t:'ms'}, {k:'weeks',h:'Weeks lost',t:'num'}, {k:'cause',h:'Cause',t:'text',w:'30%'}, {k:'response',h:'What we did',t:'text',w:'30%'}, {k:'logged',h:'Logged',t:'date'}]}
+};
+function cleanLogRow(sec, r){
+  const out = {};
+  LOG_DEFS[sec].cols.forEach(c => {
+    let v = r && r[c.k];
+    if(c.t === 'num') v = Math.max(0, Math.min(52, Math.round(Number(v)) || 0));
+    else if(c.t === 'sel') v = c.o.includes(v) ? v : c.o[0];
+    else if(c.t === 'ms') v = byId[v] ? v : MS[2].id;
+    else if(c.t === 'date') v = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+    else v = typeof v === 'string' ? v : '';
+    out[c.k] = v;
+  });
+  return out;
+}
+function loadLogs(){
+  const L = clone(DEFAULT_LOGS);
+  try {
+    const s = JSON.parse(localStorage.getItem(LOG_KEY));
+    if(s && typeof s === 'object') Object.keys(LOG_DEFS).forEach(sec => { if(Array.isArray(s[sec])) L[sec] = s[sec].map(r => cleanLogRow(sec, r)); });
+  } catch(e){}
+  return L;
+}
+let logs = loadLogs(), logSec = 'risks', logHide = false;
+const saveLogs = () => { try { localStorage.setItem(LOG_KEY, JSON.stringify(logs)); } catch(e){} };
+const logClosed = (sec, r) => !!LOG_DEFS[sec].closed && r.status === LOG_DEFS[sec].closed;
+const logOverdue = (sec, r) => !!LOG_DEFS[sec].closed && !!r.due && !logClosed(sec, r) && r.due < STATUS_DATE;
+
+function renderDecisions(){
+  const now = D(STATUS_DATE);
+  const open = logs.decisions.filter(d => d.status !== 'Made' && d.due).sort((a,b) => a.due < b.due ? -1 : 1);
+  $('decisions').innerHTML = open.length ? open.map(d => {
+    const days = Math.round((D(d.due)-now)/DAY);
+    const when = days < 0 ? Math.abs(days) + ' days overdue' : days + ' days';
+    return `<div class="item"><details class="acc"><summary><b class="dd">${fmt(D(d.due),false)}</b><b class="tt">${esc(d.title)}</b><span class="dl">${when}</span></summary>
+      <div class="body">${esc(d.detail)}<br>Decides: ${esc(d.owner)}. ${days < 0 ? when : days + ' days left'}.</div></details></div>`;
+  }).join('') : '<div class="nothing">No decisions are waiting.</div>';
+}
+
+function logCell(sec, i, c, r){
+  const v = r[c.k], at = `data-i="${i}" data-k="${c.k}"`;
+  if(c.t === 'text') return `<td><div class="lc" contenteditable="true" spellcheck="false" ${at}>${esc(v)}</div></td>`;
+  if(c.t === 'sel') return `<td><select ${at} aria-label="${c.h}">${c.o.map(o => `<option ${o===v?'selected':''}>${o}</option>`).join('')}</select></td>`;
+  if(c.t === 'ms') return `<td><select ${at} aria-label="${c.h}">${MS.filter(m => m.id !== 'start').map(m => `<option value="${m.id}" ${m.id===v?'selected':''}>${esc(m.name)}</option>`).join('')}</select></td>`;
+  if(c.t === 'num') return `<td><input type="number" min="0" max="52" step="1" ${at} value="${v}" aria-label="${c.h}"></td>`;
+  const over = c.k === 'due' && logOverdue(sec, r);
+  return `<td style="white-space:nowrap"><input type="date" ${at} value="${esc(v)}" aria-label="${c.h}">${over ? '<span class="tag bad">Overdue</span>' : ''}</td>`;
+}
+function renderLogs(){
+  const def = LOG_DEFS[logSec], rows = logs[logSec];
+  $('logTabs').innerHTML = Object.keys(LOG_DEFS).map(s => {
+    const d = LOG_DEFS[s], n = d.closed ? logs[s].filter(r => !logClosed(s, r)).length + ' open' : logs[s].length;
+    return `<button class="stab ${s===logSec?'active':''}" data-sec="${s}">${d.label}<span>${n}</span></button>`;
+  }).join('');
+  let stat;
+  if(def.closed){
+    const open = rows.filter(r => !logClosed(logSec, r)).length, over = rows.filter(r => logOverdue(logSec, r)).length;
+    stat = `<b>${open}</b> open, <b>${over}</b> overdue, <b>${rows.length - open}</b> ${def.closed.toLowerCase()}`;
+  } else {
+    const wks = rows.reduce((a, r) => a + r.weeks, 0);
+    stat = `<b>${rows.length}</b> ${rows.length === 1 ? 'delay' : 'delays'}, <b>${wks}</b> ${wks === 1 ? 'week' : 'weeks'} lost in total`;
+  }
+  $('logTools').innerHTML = `<span class="grow">${stat}</span>`
+    + (def.closed ? `<label><input type="checkbox" id="logHide" ${logHide?'checked':''}> Hide ${def.closed.toLowerCase()} items</label>` : '')
+    + `<button class="btn primary" id="logAdd">+ Add ${def.noun}</button>`;
+  const shown = rows.map((r, i) => ({r, i})).filter(({r}) => !(logHide && logClosed(logSec, r)));
+  $('logTable').innerHTML = shown.length
+    ? `<table class="dt lt"><thead><tr>${def.cols.map(c => `<th${c.w ? ` style="width:${c.w}"` : ''}>${c.h}</th>`).join('')}<th></th></tr></thead><tbody>${
+        shown.map(({r, i}) => `<tr class="${logClosed(logSec, r) ? 'closed' : ''}">${def.cols.map(c => logCell(logSec, i, c, r)).join('')}<td><button class="lx" data-del="${i}" title="Delete this row" aria-label="Delete this row">&times;</button></td></tr>`).join('')
+      }</tbody></table>`
+    : `<div class="log-empty">Nothing to show. Use the Add button to start the list.</div>`;
+  $('logHint').textContent = def.hint + ' Click any text to edit it. Changes stay in this browser.';
+}
+const logTable = $('logTable');
+const logAfterEdit = () => { saveLogs(); if(logSec === 'decisions') renderDecisions(); };
+logTable.addEventListener('focusout', e => {
+  const t = e.target;
+  if(!(t.classList && t.classList.contains('lc'))) return;
+  const r = logs[logSec][+t.dataset.i]; if(!r) return;
+  r[t.dataset.k] = t.textContent.trim(); logAfterEdit();
+});
+logTable.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.isContentEditable){ e.preventDefault(); e.target.blur(); } });
+logTable.addEventListener('paste', e => { if(e.target.isContentEditable){ e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData.getData('text/plain') || '').replace(/\s+/g,' ')); } });
+logTable.addEventListener('change', e => {
+  const t = e.target; if(!t.dataset || t.dataset.k === undefined) return;
+  const r = logs[logSec][+t.dataset.i]; if(!r) return;
+  const c = LOG_DEFS[logSec].cols.find(c => c.k === t.dataset.k);
+  r[t.dataset.k] = cleanLogRow(logSec, {...r, [t.dataset.k]: c.t === 'num' ? t.value : t.value})[t.dataset.k];
+  logAfterEdit(); renderLogs();
+});
+logTable.addEventListener('click', e => {
+  const b = e.target.closest('[data-del]'); if(!b) return;
+  logs[logSec].splice(+b.dataset.del, 1); logAfterEdit(); renderLogs();
+});
+$('logTabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-sec]'); if(!b) return;
+  logSec = b.dataset.sec; renderLogs();
+});
+$('logTools').addEventListener('click', e => {
+  if(e.target.id === 'logAdd'){
+    const blank = {};
+    LOG_DEFS[logSec].cols.forEach(c => { blank[c.k] = c.t === 'date' ? (c.k === 'due' ? addDays(STATUS_DATE, 14) : STATUS_DATE) : c.t === 'num' ? 1 : c.t === 'sel' ? c.o[0] : c.t === 'ms' ? MS.find(m => !m.done).id : ''; });
+    logs[logSec].push(blank); logHide = false; logAfterEdit(); renderLogs();
+    const cells = logTable.querySelectorAll('tbody tr:last-child .lc'); if(cells.length) cells[0].focus();
+  }
+});
+$('logTools').addEventListener('change', e => { if(e.target.id === 'logHide'){ logHide = e.target.checked; renderLogs(); } });
+
+/* ---------- Excel export (a real .xlsx file, built here, nothing loaded from the internet) ---------- */
+const CRC_T = (() => { const t = []; for(let n = 0; n < 256; n++){ let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u8 => { let c = 0xFFFFFFFF; for(let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zipStore(files){
+  const enc = new TextEncoder(), parts = [], central = [], d = new Date();
+  const tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dy = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  let off = 0;
+  files.forEach(f => {
+    const nm = enc.encode(f.name), data = enc.encode(f.text), crc = crc32(data), n = data.length;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(10, tm, true); h.setUint16(12, dy, true);
+    h.setUint32(14, crc, true); h.setUint32(18, n, true); h.setUint32(22, n, true); h.setUint16(26, nm.length, true);
+    parts.push(new Uint8Array(h.buffer), nm, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(12, tm, true); c.setUint16(14, dy, true);
+    c.setUint32(16, crc, true); c.setUint32(20, n, true); c.setUint32(24, n, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), nm);
+    off += 30 + nm.length + n;
+  });
+  const csize = central.reduce((a, b) => a + b.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, off, true);
+  const all = parts.concat(central, [new Uint8Array(e.buffer)]), out = new Uint8Array(off + csize + 22);
+  let p = 0; all.forEach(a => { out.set(a, p); p += a.length; });
+  return out;
+}
+const xmlEsc = v => String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const colName = i => { let n = '', x = i + 1; while(x > 0){ const r = (x - 1) % 26; n = String.fromCharCode(65 + r) + n; x = Math.floor((x - 1) / 26); } return n; };
+
+/* colors, the same family as the tracker */
+const XL = {navy:'14323B', teal:'2F7F79', tint:'DCEBE9', paper:'F7F5F0', line:'E3DED2', crimson:'9E2232', green:'2B7A57', greenT:'E1F0E8', amber:'A8650C', amberT:'FBEFD9', red:'B3372F', redT:'F8E1DE', gray:'76828B', white:'FFFFFF'};
+const CHIP = {
+  green:{c:XL.green, fill:XL.greenT, b:1, al:'center'}, amber:{c:XL.amber, fill:XL.amberT, b:1, al:'center'}, red:{c:XL.red, fill:XL.redT, b:1, al:'center'},
+  teal:{c:XL.teal, fill:XL.tint, b:1, al:'center'}, mute:{c:XL.gray, al:'center'}
+};
+
+/* style book: every distinct look becomes one entry in styles.xml */
+let XB = null;
+function xbReset(){
+  XB = {fonts:[`<font><sz val="11"/><color rgb="FF${XL.navy}"/><name val="Calibri"/></font>`],
+        fills:['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'],
+        borders:['<border><left/><right/><top/><bottom/><diagonal/></border>'], xfs:[], map:new Map()};
+  sid({});   // entry 0 is the plain look
+}
+const xbIdx = (arr, xml) => { const i = arr.indexOf(xml); if(i >= 0) return i; arr.push(xml); return arr.length - 1; };
+function sid(sp){
+  const key = JSON.stringify(sp); if(XB.map.has(key)) return XB.map.get(key);
+  const fo = xbIdx(XB.fonts, `<font>${sp.b ? '<b/>' : ''}${sp.i ? '<i/>' : ''}<sz val="${sp.sz || 11}"/><color rgb="FF${sp.c || XL.navy}"/><name val="${sp.fn || 'Calibri'}"/></font>`);
+  const fi = sp.fill ? xbIdx(XB.fills, `<fill><patternFill patternType="solid"><fgColor rgb="FF${sp.fill}"/><bgColor indexed="64"/></patternFill></fill>`) : 0;
+  const line = `<color rgb="FF${XL.line}"/>`;
+  const bo = sp.bd === 'row' ? xbIdx(XB.borders, `<border><left/><right/><top/><bottom style="thin">${line}</bottom><diagonal/></border>`)
+    : sp.bd === 'total' ? xbIdx(XB.borders, `<border><left/><right/><top style="medium"><color rgb="FF${XL.navy}"/></top><bottom style="thin">${line}</bottom><diagonal/></border>`) : 0;
+  const nf = {date:164, usd:165, pct:166, num:167}[sp.nf] || 0;
+  const x = `<xf numFmtId="${nf}" fontId="${fo}" fillId="${fi}" borderId="${bo}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${sp.al || 'general'}" vertical="${sp.va || 'top'}" wrapText="${sp.wrap === false ? 0 : 1}"/></xf>`;
+  XB.xfs.push(x); const id = XB.xfs.length - 1; XB.map.set(key, id); return id;
+}
+const stylesXml = () => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="4"><numFmt numFmtId="164" formatCode="mmm d, yyyy"/><numFmt numFmtId="165" formatCode="&quot;$&quot;#,##0.0&quot;M&quot;"/><numFmt numFmtId="166" formatCode="0.0%"/><numFmt numFmtId="167" formatCode="0.0"/></numFmts>
+<fonts count="${XB.fonts.length}">${XB.fonts.join('')}</fonts>
+<fills count="${XB.fills.length}">${XB.fills.join('')}</fills>
+<borders count="${XB.borders.length}">${XB.borders.join('')}</borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="${XB.xfs.length}">${XB.xfs.join('')}</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+
+/* one sheet: banner, subtitle, header, then the rows. sh = {name, title, sub, tab, widths, header, body, band, filter, first} */
+function sheetXml(sh){
+  const nCols = sh.widths.length, last = colName(nCols - 1), HDR = 3;
+  const cellXml = (ref, spec, sp) => {
+    const st = sid(sp), v = spec && typeof spec === 'object' ? spec.v : spec;
+    if(v === '' || v === null || v === undefined) return `<c r="${ref}" s="${st}"/>`;
+    if(typeof v === 'number') return `<c r="${ref}" s="${st}"><v>${v}</v></c>`;
+    return `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+  };
+  const bandRow = (cells, r, ht, mk) => `<row r="${r}"${ht ? ` ht="${ht}" customHeight="1"` : ''}>` + Array.from({length:nCols}, (_, i) => cellXml(colName(i) + r, cells[i], mk(cells[i], i))).join('') + '</row>';
+  let x = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><tabColor rgb="FF${sh.tab}"/><pageSetUpPr fitToPage="1"/></sheetPr>`
+    + `<sheetViews><sheetView showGridLines="0" workbookViewId="0"${sh.first ? ' tabSelected="1"' : ''}><pane ySplit="${HDR}" topLeftCell="A${HDR + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>`
+    + `<cols>${sh.widths.map((w, i) => `<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>`;
+  x += bandRow([sh.title], 1, 36, () => ({fill:XL.navy, c:XL.white, b:1, sz:18, fn:'Georgia', va:'center', wrap:false}));
+  x += bandRow([sh.sub], 2, 22, () => ({fill:XL.tint, c:XL.navy, i:1, sz:10, va:'center', wrap:false}));
+  x += bandRow(sh.header, HDR, 26, () => ({fill:XL.teal, c:XL.white, b:1, va:'center'}));
+  let n = 0;
+  sh.body.forEach((row, i) => {
+    const r = HDR + 1 + i;
+    if(row === null){ x += `<row r="${r}" ht="10" customHeight="1"/>`; return; }
+    const band = (sh.band !== false && n++ % 2) ? XL.paper : null;
+    x += bandRow(row, r, 0, c => { const extra = (c && typeof c === 'object' && c.s) || {}; const base = {bd:'row'}; if(band) base.fill = band; return Object.assign(base, extra); });
+  });
+  x += '</sheetData>' + (sh.filter ? `<autoFilter ref="A${HDR}:${last}${HDR + sh.body.length}"/>` : '')
+    + `<mergeCells count="2"><mergeCell ref="A1:${last}1"/><mergeCell ref="A2:${last}2"/></mergeCells>`
+    + '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
+  return x;
+}
+
+function exportSheets(){
+  const A = analyze(slips), teamFmt = {green:'On track', amber:'Watch', red:'At risk'}, sub = t => t + ' Status as of ' + fmt(D(STATUS_DATE)) + '. Fictional program, all data made up.';
+  const T = (v, s) => ({v, s});
+  const dIso = (iso, s) => iso ? T(D(iso) / DAY + 25569, Object.assign({nf:'date', al:'left'}, s)) : '';
+  const dT = (t, s) => T(t / DAY + 25569, Object.assign({nf:'date', al:'left'}, s));
+  const wks = (d, s) => T(Math.round(d / 7 * 10) / 10, Object.assign({nf:'num', al:'right'}, s));
+  const mon = (v, s) => T(Math.round(v * 100) / 100, Object.assign({nf:'usd', al:'right'}, s));
+  const pct = (v, s) => T(Math.round(v * 10000) / 10000, Object.assign({nf:'pct', al:'right'}, s));
+  const tot = FUNCS.reduce((a, f) => ({b: a.b + f.budget, s: a.s + f.spent, f: a.f + f.forecast}), {b: 0, s: 0, f: 0});
+  const sheets = [];
+
+  // 1 Summary
+  const lab = v => T(v, {b:1, fill:XL.paper});
+  const sec = v => [T(v, {b:1, c:XL.teal, fill:XL.tint, sz:12, bd:'row'}), T('', {fill:XL.tint, bd:'row'})];
+  const lvl = /^At risk/.test(lastOverallText) ? 'red' : /watch/.test(lastOverallText) ? 'amber' : 'green';
+  const big = Object.assign({}, A.blaSlip > FLAG_DAYS ? {c:XL.red} : {}, {b:1, sz:12});
+  sheets.push({name:'Summary', title:'Project Demeter: Program summary', sub:sub('One page on where the program stands. Prepared by Natalie Downs for Granata Bio.'), tab:XL.navy, widths:[36, 100], header:['Item', 'Value'], band:false, first:true, body:[
+    sec('Program'),
+    [lab('Program'), 'Project Demeter'],
+    [lab('About'), 'Fictional Phase 3 in-licensed fertility biologic.'],
+    [lab('Overall status'), T(lastOverallText, Object.assign({}, CHIP[lvl], {al:'left'}))],
+    sec('Schedule'),
+    [lab('BLA submission, original date'), dT(A.base[TARGET])],
+    [lab('BLA submission, forecast'), dT(A.cur[TARGET], big)],
+    [lab('BLA submission change (weeks)'), wks(A.blaSlip, {al:'left', b:1, c: A.blaSlip > FLAG_DAYS ? XL.red : XL.green})],
+    [lab('Critical path'), T(A.changed ? 'Changed from the original plan' : 'Unchanged', A.changed ? {c:XL.red, b:1} : {c:XL.green, b:1})],
+    [lab('Milestones on the critical path'), MS.filter(m => A.critNow.has(m.id)).map(m => m.name).join(', ')],
+    sec('Spend'),
+    [lab('Spend to date'), mon(tot.s, {al:'left'})],
+    [lab('Budget'), mon(tot.b, {al:'left'})],
+    [lab('Forecast at completion'), mon(tot.f, {al:'left'})],
+    [lab('Forecast against budget'), pct((tot.f - tot.b) / tot.b, {al:'left', c: (tot.f - tot.b) / tot.b > SPEND_THRESHOLD ? XL.red : XL.navy})],
+    sec('Decisions and flags'),
+    [lab('Open decisions'), T(logs.decisions.filter(d => d.status !== 'Made').length, {al:'left', b:1})],
+    [lab('Flags this week'), T(A.flags.length, {al:'left', b:1, c: A.flags.length ? XL.amber : XL.green})]
+  ].concat(A.flags.map((f, i) => [T('Flag ' + (i + 1), {b:1, c:XL.crimson, fill:XL.paper}), T(f.title + '. ' + f.detail + ' ' + f.owner, {fill:XL.amberT})]))});
+
+  // 2 Milestones
+  sheets.push({name:'Milestones', title:'Project Demeter: Milestones', sub:sub('Original and forecast dates. Steps on the critical path show in crimson.'), tab:XL.teal, widths:[40, 13, 14, 14, 13, 11, 12, 8, 62, 8], filter:true,
+    header:['Milestone', 'Team', 'Original date', 'Forecast date', 'Weeks slipped', 'Float (weeks)', 'Critical path', 'Done', 'Depends on', 'Added'],
+    body:MS.slice().sort((a, b) => A.cur[a.id] - A.cur[b.id]).map(m => {
+      const g = m.done ? {c:XL.gray} : {}, sl = A.slip[m.id];
+      return [T(m.name, Object.assign({b:1}, m.done ? {c:XL.gray, b:0} : {})), T(m.team, g), dT(A.base[m.id], g), dT(A.cur[m.id], Object.assign({}, g, sl > FLAG_DAYS && !m.done ? {c:XL.amber, b:1} : {})),
+        wks(sl, sl > FLAG_DAYS && !m.done ? {c:XL.amber, b:1} : g), (!m.done && ancestors.has(m.id)) ? wks(A.flNow[m.id]) : '',
+        A.critNow.has(m.id) ? T('Yes', {c:XL.crimson, b:1, al:'center'}) : '', m.done ? T('Done', CHIP.mute) : '',
+        T((m.pred || []).map(([p, lag]) => byId[p].name + ' (at least ' + lag + ' days)').join('; '), g), m.added ? T('Added', CHIP.teal) : ''];
+    })});
+
+  // 3 Spend
+  const spendBody = FUNCS.map(f => {
+    const v = (f.forecast - f.budget) / f.budget, over = v > SPEND_THRESHOLD;
+    return [T(f.name, {b:1}), mon(f.budget), mon(f.spent), mon(f.forecast), mon(f.forecast - f.budget, over ? {c:XL.red, b:1} : {}), pct(v, over ? {c:XL.red, b:1} : {}), over ? T('Escalated: over ' + Math.round(SPEND_THRESHOLD * 100) + '% limit', CHIP.red) : T('Within limit', CHIP.green)];
+  });
+  const tt = {bd:'total', b:1};
+  spendBody.push([T('Total', tt), mon(tot.b, tt), mon(tot.s, tt), mon(tot.f, tt), mon(tot.f - tot.b, tt), pct((tot.f - tot.b) / tot.b, tt), T('', tt)]);
+  spendBody.push(null);
+  const qh = {b:1, c:XL.teal, fill:XL.tint, sz:11, bd:'row'};
+  spendBody.push([T('Quarter ending', qh), T('Planned in quarter', Object.assign({al:'right'}, qh)), T('Actual in quarter', Object.assign({al:'right'}, qh)), T('', qh), T('', qh), T('', qh), T('', qh)]);
+  PLAN_Q.forEach(q => spendBody.push([dIso(q[0]), mon(q[1]), q[2] == null ? T('Not closed yet', {c:XL.gray, al:'right'}) : mon(q[2])]));
+  sheets.push({name:'Spend', title:'Project Demeter: Spend against forecast', sub:sub('$ millions. A function more than ' + Math.round(SPEND_THRESHOLD * 100) + '% over budget is escalated to Leadership.'), tab:XL.teal, widths:[30, 15, 16, 22, 15, 16, 32], band:false,
+    header:['Function', 'Budget', 'Spent to date', 'Forecast at completion', 'Over or under', 'Over or under %', 'Status'], body:spendBody});
+
+  // 4 Team updates (current meeting)
+  const lines = a => a.join('\n');
+  sheets.push({name:'Team updates', title:'Project Demeter: Team updates', sub:sub('Meeting of ' + fmt(D(meeting.date)) + ', one row per team.'), tab:XL.teal, widths:[22, 26, 12, 40, 44, 36, 36, 40, 40, 30], filter:true,
+    header:['Team', 'Owner', 'Status', 'Headline', 'Accomplishments', 'Blockers', 'Decisions needed', 'Next steps', 'Open carried-over items', 'Closed carried-over items'],
+    body:TEAM_NAMES.map(n => {
+      const u = updates[n], e = teamStatus(n, A);
+      return [T(n, {b:1}), u.owner, T(teamFmt[e.st], CHIP[e.st]), e.text, lines(u.done), T(lines(u.blockers), u.blockers.length ? {c:XL.red} : {}), lines(u.decisions), lines(u.next), lines(u.carry.filter(c => !c.closed).map(c => c.t)), T(lines(u.carry.filter(c => c.closed).map(c => c.t)), {c:XL.gray})];
+    })});
+
+  // 5 to 9: the logs
+  const chipFor = (c, v) => c.k === 'status' ? ({Open:'amber', 'In progress':'teal', Watching:'teal', Closed:'green', Done:'green', Made:'green'})[v]
+    : (c.k === 'likelihood' || c.k === 'impact') ? ({High:'red', Medium:'amber', Low:'green'})[v] : null;
+  Object.keys(LOG_DEFS).forEach(sec => {
+    const def = LOG_DEFS[sec];
+    sheets.push({name:def.label, title:'Project Demeter: ' + def.label + ' log', sub:sub(def.hint.split('. ')[0].replace(/\.$/, '') + '.'), tab:XL.crimson, filter:true,
+      widths:def.cols.map(c => c.t === 'text' ? 44 : c.t === 'ms' ? 38 : c.t === 'date' ? 14 : 13), header:def.cols.map(c => c.h),
+      body:logs[sec].map(r => {
+        const closed = logClosed(sec, r), grey = closed ? {c:XL.gray} : {};
+        return def.cols.map((c, ci) => {
+          const v = r[c.k];
+          if(c.t === 'date') return dIso(v, !closed && logOverdue(sec, r) && c.k === 'due' ? {c:XL.red, b:1} : grey);
+          if(c.t === 'num') return T(v, Object.assign({nf:'num', al:'right'}, v >= 3 ? {c:XL.amber, b:1} : {}));
+          if(c.t === 'ms') return T(byId[v] ? byId[v].name : '', {b:1});
+          const ch = chipFor(c, v);
+          if(ch) return T(v, CHIP[ch]);
+          return T(v, Object.assign({}, grey, ci === 0 ? {b:1} : {}));
+        });
+      })});
+  });
+  return sheets;
+}
+function buildXlsx(){
+  const sheets = exportSheets(); xbReset();
+  const sheetFiles = sheets.map(sheetXml), H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const files = [
+    {name:'[Content_Types].xml', text:H + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+      + sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '</Types>'},
+    {name:'_rels/.rels', text:H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:'xl/workbook.xml', text:H + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>'
+      + sheets.map((sh, i) => `<sheet name="${xmlEsc(sh.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('') + '</sheets></workbook>'},
+    {name:'xl/_rels/workbook.xml.rels', text:H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      + sheets.map((_, i) => `<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')
+      + `<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+    {name:'xl/styles.xml', text:stylesXml()}
+  ].concat(sheetFiles.map((t, i) => ({name:`xl/worksheets/sheet${i+1}.xml`, text:t})));
+  return zipStore(files);
+}
+$('xlsxBtn').onclick = async () => {
+  const btn = $('xlsxBtn'), name = 'Project-Demeter-tracker-' + STATUS_DATE + '.xlsx';
+  const done = t => { btn.textContent = t; setTimeout(() => { btn.textContent = 'Export to Excel'; }, 2500); };
+  try {
+    const blob = new Blob([buildXlsx()], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    // On the shared page the downloads capability saves the file. Opened from a computer, a normal download is used.
+    let dl = null;
+    try { dl = (window.claude && window.claude.use) ? await window.claude.use('downloads') : null; } catch(e){ dl = null; }
+    if(dl){ await dl.save({filename:name, data:blob}); done('Saved'); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    done('Saved to Downloads');
+  } catch(err){ done(err && err.code === 'declined' ? 'Not saved' : 'Export failed'); }
+};
+
+/* ---------- tabs ---------- */
+function showView(v){
+  updMsg = ''; planMsg = ''; planUndo = null; if(v !== 'plan'){ const pm = document.getElementById('planMsg'); if(pm) pm.innerHTML = ''; }
+  document.querySelectorAll('.view').forEach(el => el.hidden = el.id !== 'view-' + v);
+  document.querySelectorAll('.tab').forEach(t => { t.classList.toggle('active', t.dataset.view === v); t.setAttribute('aria-selected', t.dataset.view === v); });
+  try { history.replaceState(null, '', v !== 'summary' ? '#' + v : location.pathname + location.search); } catch(e){}
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => showView(t.dataset.view));
+$('toUpd').onclick = e => { e.preventDefault(); showView('updates'); };
+$('toLogs').onclick = e => { e.preventDefault(); logSec = 'decisions'; renderLogs(); showView('logs'); };
+if(['updates','logs','plan'].includes(location.hash.slice(1))) showView(location.hash.slice(1));
+
+$('expandBtn').onclick = () => {
+  const anyClosed = [...document.querySelectorAll('details.acc')].some(d => !d.open);
+  allOpen = anyClosed;
+  document.querySelectorAll('details.acc').forEach(d => d.open = allOpen);
+  $('expandBtn').textContent = allOpen ? 'Collapse all' : 'Expand all';
+};
+window.addEventListener('beforeprint', () => document.querySelectorAll('details.acc').forEach(d => d.open = true));
+
+/* ---------- larger views ---------- */
+const money = v => '$' + v.toFixed(1) + 'M';
+function openModal(title, html){
+  $('mtitle').textContent = title; $('mbody').innerHTML = html;
+  $('modal').classList.add('open'); $('modal').setAttribute('aria-hidden','false'); $('mclose').focus();
+}
+function closeModal(){ $('modal').classList.remove('open'); $('modal').setAttribute('aria-hidden','true'); }
+function timelineTable(A){
+  const rows = MS.filter(m => m.id!=='start' && m.id!=='sites').sort((a,b) => A.cur[a.id]-A.cur[b.id]).map(m => {
+    const s = A.slip[m.id];
+    const chg = m.done ? '<span class="mut">Done</span>' : s > FLAG_DAYS ? `<span class="tag warn">+${wk(s)}</span>` : s > 0 ? `+${s} days` : 'On plan';
+    const fl = (!m.done && ancestors.has(m.id)) ? (A.flNow[m.id] <= 0 ? '0 (critical)' : wk(A.flNow[m.id])) : '<span class="mut">n/a</span>';
+    return `<tr class="${m.done?'done':''} ${A.critNow.has(m.id)?'crit':''}"><td>${esc(m.name)}</td><td>${esc(m.team)}</td><td>${fmt(A.base[m.id])}</td><td>${fmt(A.cur[m.id])}</td><td>${chg}</td><td>${fl}</td></tr>`;
+  }).join('');
+  return `<table class="dt"><thead><tr><th>Milestone</th><th>Team</th><th>Original date</th><th>Forecast date</th><th>Change</th><th>Float</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="hint" style="font-size:12px;color:var(--soft);margin:8px 0 0">A bar on the left marks a milestone on the critical path. Float is how long a step can slip before the BLA date moves.</p>`;
+}
+function spendTable(){
+  const tot = FUNCS.reduce((a,f) => ({b:a.b+f.budget, s:a.s+f.spent, f:a.f+f.forecast}), {b:0,s:0,f:0});
+  const row = (n,b,s,f,total) => {
+    const v = f-b, pc = v/b*100, over = !total && pc > SPEND_THRESHOLD*100;
+    return `<tr class="${total?'total':''}"><td>${esc(n)}</td><td class="n">${money(b)}</td><td class="n">${money(s)}</td><td class="n">${money(f)}</td><td class="n">${v>=0?'+':'-'}${money(Math.abs(v))}</td><td class="n">${pc>=0?'+':''}${pc.toFixed(1)}%</td><td>${over ? '<span class="tag warn">Escalated, over '+Math.round(SPEND_THRESHOLD*100)+'% limit</span>' : ''}</td></tr>`;
+  };
+  return `<table class="dt"><thead><tr><th>Function</th><th class="n">Budget</th><th class="n">Spent to date</th><th class="n">Forecast at completion</th><th class="n">Over or under</th><th class="n">%</th><th>Status</th></tr></thead><tbody>${FUNCS.map(f => row(f.name,f.budget,f.spent,f.forecast)).join('')}${row('Total',tot.b,tot.s,tot.f,true)}</tbody></table>`;
+}
+const openTimeline = () => openModal('Timeline', renderTimeline(lastA, 1.2) + timelineTable(lastA));
+const openSpend = () => openModal('Spend against forecast', `<div style="max-width:980px;margin:0 auto">${renderSpend(lastA, true)}</div>` + spendTable());
+[['timelineCard',openTimeline],['spendCard',openSpend]].forEach(([id,fn]) => {
+  const el = $(id);
+  el.addEventListener('click', fn);
+  el.addEventListener('keydown', e => { if(e.key==='Enter' || e.key===' '){ e.preventDefault(); fn(); } });
+});
+$('mclose').onclick = closeModal; $('mback').onclick = closeModal;
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+
+render();
+</script>
+</body>
+</html>
